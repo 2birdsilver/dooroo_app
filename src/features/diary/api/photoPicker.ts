@@ -11,8 +11,8 @@ export async function photosForDate(date:Date):Promise<PhotoDraft[]>{
  if(!permission.granted)throw new Error('사진 접근 권한이 필요합니다.');
  const start=new Date(date.getFullYear(),date.getMonth(),date.getDate()),end=new Date(date.getFullYear(),date.getMonth(),date.getDate()+1);
  const result:PhotoDraft[]=[];let cursor:string|undefined;
- do{const page=await Media.getAssetsAsync({first:100,after:cursor,mediaType:['photo'],createdAfter:start.getTime()-1,createdBefore:end.getTime(),sortBy:[[Media.SortBy.creationTime,true]]});
- for(const a of page.assets){if(a.creationTime<start.getTime()||a.creationTime>=end.getTime())continue;const info=await Media.getAssetInfoAsync(a);const uri=info.localUri||a.uri;result.push({imageUrl:uri,localUri:uri,localKey:a.id,caption:'',takenAt:localDateTime(new Date(a.creationTime))});if(result.length>=100)return result;}
+ do{const page=await Media.getAssetsAsync({first:100,after:cursor,mediaType:['photo'],sortBy:[[Media.SortBy.creationTime,true]]});
+ for(const a of page.assets){if(a.creationTime<start.getTime()||a.creationTime>=end.getTime())continue;let uri=a.uri;try{const info=await Media.getAssetInfoAsync(a);uri=info.localUri||a.uri;}catch(e){console.warn('Photo asset info unavailable',a.id,e);}result.push({imageUrl:uri,localUri:uri,localKey:a.id,caption:'',takenAt:localDateTime(new Date(a.creationTime))});if(result.length>=100)return result;}
  cursor=page.hasNextPage?page.endCursor:undefined;}while(cursor);
  return result;
 }
