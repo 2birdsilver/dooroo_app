@@ -1,1 +1,32 @@
-{"expo":{"name":"dooroo","slug":"dooroo-app","version":"1.0.0","orientation":"portrait","web":{"bundler":"metro","output":"single"}}}
+{
+  "expo": {
+    "name": "dooroo",
+    "slug": "dooroo-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "일기에 사진을 추가하기 위해 사진 접근을 허용해주세요.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "일기 날짜의 사진을 불러오기 위해 사진 접근을 허용해주세요.",
+          "savePhotosPermission": false,
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ]
+    ]
+  }
+}
