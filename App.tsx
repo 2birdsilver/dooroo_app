@@ -1,11 +1,47 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
-export default function App() {
-  return <ScrollView style={s.page} contentContainerStyle={s.content}>
-    <Text style={s.logo}>dooroo</Text>
-    <View style={s.card}><Text style={s.title}>나의 미니홈피</Text><Text style={s.body}>소중한 하루를 기록하는 공간</Text></View>
-    <View style={s.card}><Text style={s.title}>나의 기록</Text><Text style={s.body}>아직 작성된 일기가 없어요.</Text></View>
-    <Text style={s.footer}>미니홈피 · 일기 · 캘린더 · 그룹 · 방명록</Text>
-  </ScrollView>;
+import React,{useEffect,useState} from 'react';
+import {View,Text,TextInput,Pressable,ScrollView,StyleSheet,useWindowDimensions,ActivityIndicator} from 'react-native';
+import RenderHTML from 'react-native-render-html';
+import {AuthProvider,useAuth} from './src/features/user/context/AuthContext';
+import {loginUser,registerUser} from './src/features/user/api/user';
+import {diaryApi} from './src/features/diary/api/diaryApi';
+import type {Diary} from './src/features/diary/types/diary';
+const dateKey=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+const move=(d:Date,n:number)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const err=(e:unknown)=>e instanceof Error?e.message:'요청에 실패했습니다.';
+const html=(s:string)=>'<p>'+s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')+'</p>';
+function Button({label,onPress,disabled=false}:{label:string;onPress:()=>void;disabled?:boolean}){return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={[s.button,disabled&&{opacity:.5}]}><Text style={s.buttonText}>{label}</Text></Pressable>}
+function Main(){
+ const {session,loading,login,logout}=useAuth();
+ const [screen,setScreen]=useState<'landing'|'login'|'signup'>('landing'),[email,E]=useState(''),[password,P]=useState(''),[nickname,N]=useState(''),[error,X]=useState(''),[busy,B]=useState(false);
+ const [tab,T]=useState<'홈'|'일기'|'방명록'>('홈'),[date,D]=useState(new Date()),[month,M]=useState(new Date()),[dates,Dates]=useState<string[]>([]),[yearDates,Y]=useState<string[]>([]),[diary,Q]=useState<Diary|null>(null),[refresh,R]=useState(0),[fetching,F]=useState(false),[failed,Fail]=useState(false);
+ const [editing,Edit]=useState(false),[title,Title]=useState(''),[body,Body]=useState(''),[confirm,C]=useState(false);
+ const [bio,Bio]=useState('안녕하세요! 일상을 기록하는 것을 좋아하는 사람입니다. 📝'),[bioEdit,BE]=useState(false),[author,A]=useState(''),[message,G]=useState(''),[guest,Guest]=useState<{author:string;message:string;date:string}[]>([]);
+ const {width}=useWindowDimensions();const contentWidth=Math.min(width-64,760);
+ const space=session?.spaceId;
+ useEffect(()=>{if(!space)return;let active=true;F(true);Fail(false);Q(null);X('');Promise.all([diaryApi.getDiaryByDate(space,dateKey(date)),diaryApi.getDiaryDatesByMonth(month.getFullYear(),month.getMonth()+1,space)]).then(([d,ds])=>{if(active){Q(d);Dates(ds)}}).catch(e=>{if(active){X(err(e));Fail(true)}}).finally(()=>{if(active)F(false)});return()=>{active=false}},[space,date,month,refresh]);
+ useEffect(()=>{if(!space||tab!=='홈')return;let active=true;const y=new Date().getFullYear();(async()=>{try{const all:string[]=[];for(let m=1;m<=12;m++){if(!active)return;all.push(...await diaryApi.getDiaryDatesByMonth(y,m,space))}if(active)Y(all)}catch(e){if(active)X(err(e))}})();return()=>{active=false}},[space,tab,refresh]);
+ async function auth(){if(!email.trim()||!password||screen==='signup'&&!nickname.trim()){X('필수 정보를 입력하세요.');return}B(true);X('');try{if(screen==='signup'){await registerUser({email,password,nickname});setScreen('login');P('')}else{await login(await loginUser({email,password}));P('');T('홈')}}catch(e){X(err(e))}finally{B(false)}}
+ async function save(){if(!session||!title.trim()||!body.trim())return;B(true);X('');try{const dto={userId:session.user.id,spaceId:session.spaceId,diaryDate:dateKey(date),title,content:body};if(diary)await diaryApi.updateDiary(diary.id,dto);else await diaryApi.createDiary(dto);Edit(false);R(v=>v+1)}catch(e){X(err(e))}finally{B(false)}}
+ async function remove(){if(!diary)return;B(true);try{await diaryApi.deleteDiary(diary.id);C(false);R(v=>v+1)}catch(e){X(err(e))}finally{B(false)}}
+ function select(d:Date){D(d);M(new Date(d.getFullYear(),d.getMonth(),1));Edit(false);C(false)}
+ const first=new Date(month.getFullYear(),month.getMonth(),1).getDay(),count=new Date(month.getFullYear(),month.getMonth()+1,0).getDate();
+ const start=new Date(new Date().getFullYear(),0,1);start.setDate(start.getDate()-start.getDay());
+ if(loading)return <ActivityIndicator style={{marginTop:80}}/>;
+ return <ScrollView style={s.page} contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+ <Text style={s.logo}>Dooroo</Text>
+ {!session?<View style={s.card}><Text style={s.heading}>{screen==='landing'?'나의 일상을 자유롭게 기록하고 보관해 보세요.':screen==='login'?'로그인':'회원가입'}</Text>
+ {screen==='landing'?<View style={s.row}><Button label="로그인하기" onPress={()=>setScreen('login')}/><Button label="회원가입" onPress={()=>setScreen('signup')}/></View>:<><TextInput style={s.input} placeholder="이메일" autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={E}/><TextInput style={s.input} placeholder="비밀번호" secureTextEntry value={password} onChangeText={P}/>{screen==='signup'&&<TextInput style={s.input} placeholder="닉네임" value={nickname} onChangeText={N}/>}<Button label={screen==='login'?'로그인':'가입하기'} onPress={auth} disabled={busy}/><Button label="돌아가기" onPress={()=>{setScreen('landing');X('')}}/></>}</View>:<>
+ <View style={s.card}><View style={s.row}><Text style={s.heading}>🐰 {session.user.nickname}님의 스페이스</Text><Button label="로그아웃" onPress={()=>{logout().then(()=>{setScreen('landing');Guest([]);Edit(false);X('')}).catch(e=>X(err(e)))}}/></View><View style={s.row}>{(['홈','일기','방명록'] as const).map(t=><Pressable key={t} onPress={()=>{T(t);Edit(false);C(false);X('')}} style={[s.tab,tab===t&&s.active]}><Text style={s.text}>{t}</Text></Pressable>)}</View></View>
+ {tab==='홈'&&<><View style={s.card}><Text style={s.heading}>자기소개</Text>{bioEdit?<TextInput multiline style={s.input} value={bio} onChangeText={Bio}/>:<Text style={s.text}>{bio}</Text>}<Button label={bioEdit?'완료':'수정'} onPress={()=>BE(!bioEdit)}/></View><View style={s.card}><Text style={s.heading}>일기 잔디밭 · {new Date().getFullYear()}</Text><ScrollView horizontal><View style={s.row}>{Array.from({length:53},(_,w)=><View key={w} style={{gap:3}}>{Array.from({length:7},(_,i)=>{const d=move(start,w*7+i);return <Pressable key={i} accessibilityLabel={dateKey(d)} onPress={()=>{select(d);T('일기')}} style={{width:12,height:12,borderRadius:2,backgroundColor:yearDates.includes(dateKey(d))?'#b87a52':'#e8ddd0'}}/>})}</View>)}</View></ScrollView></View></>}
+ {tab==='일기'&&<View style={s.card}>{editing?<><Text style={s.heading}>{diary?'일기 수정하기':'일기 작성하기'}</Text><Text style={s.text}>{dateKey(date)}</Text><TextInput style={s.input} placeholder="제목" value={title} onChangeText={Title}/><Text style={s.text}>HTML 내용 (기존 사진 및 서식 보존)</Text><TextInput style={[s.input,{minHeight:180,textAlignVertical:'top'}]} multiline value={body} onChangeText={Body}/><Button label="일반 텍스트를 HTML로 변환" onPress={()=>Body(html(body))}/><View style={s.row}><Button label="저장" disabled={busy||!title.trim()||!body.trim()} onPress={save}/><Button label="취소" onPress={()=>Edit(false)} disabled={busy}/></View></>:<>
+ <View style={s.row}><Button label="‹" onPress={()=>M(new Date(month.getFullYear(),month.getMonth()-1,1))}/><Text style={s.heading}>{month.getFullYear()}년 {month.getMonth()+1}월</Text><Button label="›" onPress={()=>M(new Date(month.getFullYear(),month.getMonth()+1,1))}/></View>
+ <View style={s.calendar}>{['일','월','화','수','목','금','토'].map(x=><Text key={x} style={s.day}>{x}</Text>)}{Array.from({length:first+count},(_,i)=>{const d=new Date(month.getFullYear(),month.getMonth(),i-first+1);return i<first?<View key={i} style={s.day}/>:<Pressable key={i} onPress={()=>select(d)} style={[s.day,dateKey(d)===dateKey(date)&&s.active]}><Text style={s.text}>{d.getDate()}</Text><Text style={{color:'#b87a52'}}>{dates.includes(dateKey(d))?'●':' '}</Text></Pressable>})}</View>
+ <View style={s.row}><Button label="‹" onPress={()=>select(move(date,-1))}/><Text style={s.heading}>{dateKey(date)}</Text><Button label="›" onPress={()=>select(move(date,1))}/></View>
+ {fetching?<ActivityIndicator/>:failed?<Button label="다시 조회" onPress={()=>R(v=>v+1)}/>:<>{diary?<><Text style={s.heading}>{diary.title}</Text><RenderHTML contentWidth={Math.max(100,contentWidth)} source={{html:diary.content}}/></>:<Text style={s.text}>작성된 일기가 없어요.</Text>}<View style={s.row}><Button label={diary?'수정':'작성하기'} onPress={()=>{Title(diary?.title||'');Body(diary?.content||'');Edit(true)}}/>{diary&&<Button label="삭제" onPress={()=>C(true)}/>}</View>{confirm&&<View style={s.row}><Text>정말 삭제할까요?</Text><Button label="삭제 확인" onPress={remove} disabled={busy}/><Button label="취소" onPress={()=>C(false)}/></View>}</>}
+ </>}</View>}
+ {tab==='방명록'&&<View style={s.card}><Text style={s.heading}>방명록</Text><Text style={s.text}>임시 기록 · 서버 저장 미연동</Text><TextInput style={s.input} placeholder="이름" value={author} onChangeText={A}/><TextInput style={s.input} placeholder="메시지" value={message} onChangeText={G}/><Button label="남기기" onPress={()=>{if(author.trim()&&message.trim()){Guest([{author,message,date:dateKey(new Date())},...guest]);A('');G('')}}}/>{guest.map((g,i)=><View key={i} style={s.entry}><Text style={s.heading}>{g.author}</Text><Text style={s.text}>{g.message}</Text><Text style={s.text}>{g.date}</Text></View>)}</View>}
+ </>}{!!error&&<Text accessibilityRole="alert" style={{color:'#a33124'}}>{error}</Text>}
+ </ScrollView>
 }
-const s=StyleSheet.create({page:{flex:1,backgroundColor:'#f6f7f2'},content:{width:'100%',maxWidth:720,alignSelf:'center',padding:24,paddingTop:64,gap:20},logo:{fontSize:36,fontWeight:'700',color:'#52765b'},card:{backgroundColor:'#fff',padding:24,borderRadius:18,gap:10},title:{fontSize:22,fontWeight:'600',color:'#24382b'},body:{fontSize:15,color:'#657268'},footer:{fontSize:13,color:'#657268',textAlign:'center'}});
+export default function App(){return <AuthProvider><Main/></AuthProvider>}
+const s=StyleSheet.create({page:{flex:1,backgroundColor:'#faf4ec'},wrap:{width:'100%',maxWidth:840,alignSelf:'center',padding:20,paddingTop:48,gap:16},logo:{fontSize:42,fontWeight:'700',color:'#3d2c1e',textAlign:'center'},card:{backgroundColor:'#fff8f0',borderWidth:1,borderColor:'#e8ddd0',borderRadius:14,padding:16,gap:14},heading:{fontSize:17,fontWeight:'600',color:'#3d2c1e'},text:{color:'#3d2c1e',fontSize:14},row:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:6,flexWrap:'wrap'},button:{backgroundColor:'#b87a52',paddingHorizontal:14,paddingVertical:10,borderRadius:10},buttonText:{color:'#fff8f0',fontWeight:'600'},input:{borderWidth:1,borderColor:'#d4b99a',borderRadius:10,padding:12,color:'#3d2c1e',backgroundColor:'#fff'},tab:{flex:1,padding:12,alignItems:'center',borderRadius:8},active:{backgroundColor:'#e8b49a'},calendar:{flexDirection:'row',flexWrap:'wrap'},day:{width:'14.2857%',minHeight:38,textAlign:'center',alignItems:'center',justifyContent:'center',borderRadius:6},entry:{padding:12,backgroundColor:'#f0e4d4',borderRadius:10,gap:6}});
