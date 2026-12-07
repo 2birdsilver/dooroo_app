@@ -43,7 +43,10 @@ export async function photosForDate(date:Date):Promise<PhotoDraft[]>{
 export async function uploadPhoto(p:PhotoDraft,token:string):Promise<string>{
  if(!p.localUri)return p.imageUrl;
  let source=p.localUri;if(source.startsWith('ph://')&&p.localKey){const info=await Media.getAssetInfoAsync(p.localKey,{shouldDownloadFromNetwork:true});source=info.localUri||source;}
+ console.log('[Photo upload] compressing');
  const image=await Manipulator.manipulateAsync(source,[],{compress:.75,format:Manipulator.SaveFormat.JPEG});
+ console.log('[Photo upload] creating multipart');
  const form=new FormData();form.append('file',new File(image.uri));
- const r=await fetch((process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/images/upload',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});if(!r.ok)throw new Error('사진 업로드 실패');return (await r.json()).url;
+ console.log('[Photo upload] sending request');
+ const r=await fetch((process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/images/upload',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});console.log('[Photo upload] HTTP status:',r.status);if(!r.ok)throw new Error('사진 업로드 실패');return (await r.json()).url;
 }
