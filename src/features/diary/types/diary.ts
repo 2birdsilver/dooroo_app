@@ -1,4 +1,6 @@
+export interface DiaryPhoto { id?: number; imageUrl: string; caption?: string | null; takenAt?: string | null; }
 export interface Diary {
+  photos?: DiaryPhoto[];
   id: number;
   userId: number;
   spaceId: number;
