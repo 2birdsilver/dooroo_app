@@ -3,7 +3,7 @@ import type { UserInfo } from "../context/AuthContext";
 // 💡 회원가입 요청 데이터 구조 정의
 interface SignupData {
   loginId: string;
-  email: string;
+  email?: string;
   password: string; // 필요에 따라 선택적으로 설정하거나 필수 처리
   nickname: string;
 }
