@@ -1,9 +1,10 @@
-import { Diary } from "../types/diary";
+import { Diary, DiaryPhoto } from "../types/diary";
 
 const BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL || 'https://dooroo.onrender.com');
 const DIARY_URL = `${BASE_URL}/api/diary`;
 
 export interface DiaryRequestDto {
+  photos?: DiaryPhoto[];
   userId: number;
   spaceId: number;
   diaryDate: string;
@@ -13,10 +14,10 @@ export interface DiaryRequestDto {
 
 export const diaryApi = {
   // 1. Create (일기 등록)
-  createDiary: async (requestData: DiaryRequestDto): Promise<Diary> => {
+  createDiary: async (requestData: DiaryRequestDto, token: string): Promise<Diary> => {
     const response = await fetch(DIARY_URL, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify(requestData),
     });
     if (!response.ok) throw new Error("일기 등록 실패");
@@ -43,10 +44,10 @@ export const diaryApi = {
   getDiaryDatesByMonth: async (
     year: number,
     month: number,
-    spaceId: number,
+    spaceId: number, token?: string,
   ): Promise<string[]> => {
     const response = await fetch(
-      `${DIARY_URL}/dates?year=${year}&month=${month}&spaceId=${spaceId}`,
+      `${DIARY_URL}/dates?year=${year}&month=${month}&spaceId=${spaceId}`, {headers: token?{Authorization:`Bearer ${token}`}:{}} ,
     );
     if (!response.ok) throw new Error("일기 목록 조회 실패");
     return response.json();
@@ -55,9 +56,9 @@ export const diaryApi = {
   // 각 스페이스에 따른 날짜별 일기 조회
   getDiaryByDate: async (
     spaceId: number,
-    date: string,
+    date: string, token?: string,
   ): Promise<Diary | null> => {
-    const response = await fetch(`${DIARY_URL}/space/${spaceId}/date/${date}`);
+    const response = await fetch(`${DIARY_URL}/space/${spaceId}/date/${date}`,{headers:token?{Authorization:`Bearer ${token}`}:{}});
 
     if (!response.ok) throw new Error("날짜별 일기 조회 실패");
 
@@ -84,10 +85,11 @@ export const diaryApi = {
   updateDiary: async (
     id: number,
     requestData: DiaryRequestDto,
+    token: string,
   ): Promise<Diary> => {
     const response = await fetch(`${DIARY_URL}/${id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify(requestData),
     });
     if (!response.ok) throw new Error("일기 수정 실패");
@@ -95,9 +97,9 @@ export const diaryApi = {
   },
 
   // 5. Delete (소프트 삭제)
-  deleteDiary: async (id: number): Promise<void> => {
+  deleteDiary: async (id: number, token: string): Promise<void> => {
     const response = await fetch(`${DIARY_URL}/${id}`, {
-      method: "DELETE",
+      method: "DELETE", headers: {Authorization: `Bearer ${token}`},
     });
     if (!response.ok) throw new Error("일기 삭제 실패");
   },
