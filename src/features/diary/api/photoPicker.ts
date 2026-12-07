@@ -1,5 +1,5 @@
 import * as Picker from 'expo-image-picker';
-import * as Media from 'expo-media-library';
+import * as Media from 'expo-media-library/legacy';
 import * as Manipulator from 'expo-image-manipulator';
 import {localDateTime,type PhotoDraft} from '../types/photoDraft';
 export async function pickPhotos():Promise<PhotoDraft[]>{
