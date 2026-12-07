@@ -1,7 +1,7 @@
 import React,{createContext,useContext,useEffect,useState} from 'react';
 import {Platform} from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-export interface UserInfo {id:number;loginId?:string|null;email:string;nickname:string}
+export interface UserInfo {id:number;loginId?:string|null;email:string|null;nickname:string}
 type Session={token:string;user:UserInfo;spaceId:number};
 const key='dooroo_session';
 const storage={
