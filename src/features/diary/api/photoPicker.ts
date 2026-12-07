@@ -1,3 +1,5 @@
+import {File} from 'expo-file-system';
+import {fetch} from 'expo/fetch';
 import * as Picker from 'expo-image-picker';
 import * as Media from 'expo-media-library/legacy';
 import * as Manipulator from 'expo-image-manipulator';
@@ -42,6 +44,6 @@ export async function uploadPhoto(p:PhotoDraft,token:string):Promise<string>{
  if(!p.localUri)return p.imageUrl;
  let source=p.localUri;if(source.startsWith('ph://')&&p.localKey){const info=await Media.getAssetInfoAsync(p.localKey,{shouldDownloadFromNetwork:true});source=info.localUri||source;}
  const image=await Manipulator.manipulateAsync(source,[],{compress:.75,format:Manipulator.SaveFormat.JPEG});
- const form=new FormData();form.append('file',{uri:image.uri,name:'photo.jpg',type:'image/jpeg'} as unknown as Blob);
+ const form=new FormData();form.append('file',new File(image.uri));
  const r=await fetch((process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/images/upload',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});if(!r.ok)throw new Error('사진 업로드 실패');return (await r.json()).url;
 }
