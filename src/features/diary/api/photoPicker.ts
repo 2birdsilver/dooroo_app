@@ -44,9 +44,18 @@ export async function uploadPhoto(p:PhotoDraft,token:string):Promise<string>{
  if(!p.localUri)return p.imageUrl;
  let source=p.localUri;if(source.startsWith('ph://')&&p.localKey){const info=await Media.getAssetInfoAsync(p.localKey,{shouldDownloadFromNetwork:true});source=info.localUri||source;}
  console.log('[Photo upload] compressing');
- const image=await Manipulator.manipulateAsync(source,[],{compress:.75,format:Manipulator.SaveFormat.JPEG});
+ let image=await Manipulator.manipulateAsync(source,[],{compress:.75,format:Manipulator.SaveFormat.JPEG});
+ const maxBytes=500*1024;
+ for(const [maxSide,quality] of [[1200,.75],[1000,.65],[800,.55],[600,.45]]){
+  if(new File(image.uri).size<=maxBytes&&Math.max(image.width,image.height)<=1200)break;
+  const scale=Math.min(1,maxSide/Math.max(image.width,image.height));
+  image=await Manipulator.manipulateAsync(image.uri,[{resize:{width:Math.max(1,Math.round(image.width*scale)),height:Math.max(1,Math.round(image.height*scale))}}],{compress:quality,format:Manipulator.SaveFormat.JPEG});
+ }
+ const file=new File(image.uri);
+ console.log('[Photo upload] compressed bytes:',file.size);
+ if(file.size>maxBytes)throw new Error('사진 용량을 500KB 이하로 줄이지 못했습니다.');
  console.log('[Photo upload] creating multipart');
- const form=new FormData();form.append('file',new File(image.uri));
+ const form=new FormData();form.append('file',file);
  console.log('[Photo upload] sending request');
- const r=await fetch((process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/images/upload',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});console.log('[Photo upload] HTTP status:',r.status);if(!r.ok)throw new Error('사진 업로드 실패');return (await r.json()).url;
+ const r=await fetch((process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/images/upload',{method:'POST',headers:{Authorization:'Bearer '+token},body:form});console.log('[Photo upload] HTTP status:',r.status);if(r.status===413)throw new Error('서버의 사진 업로드 용량 제한을 초과했습니다.');if(!r.ok)throw new Error('사진 업로드 실패 (HTTP '+r.status+')');return (await r.json()).url;
 }
