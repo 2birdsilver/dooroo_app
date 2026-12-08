@@ -1,7 +1,7 @@
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import React,{useEffect,useState} from 'react';
 import {View,Text,TextInput,Pressable} from 'react-native';
-export const themes={BEIGE:['#faf4ec','#f4e8d9','#b87a52'],PINK:['#f9e9e3','#f3d7ce','#dba99a'],GREEN:['#eff2e2','#e1e8ce','#b5c59a'],BLUE:['#eaf1f1','#d9e7e8','#a7c4c9'],LAVENDER:['#f4e9f1','#ead8e6','#cbaec5'],GRAY:['#f0eae3','#e5dbd1','#bfb0a0'],YELLOW:['#fff1d5','#fae6b5','#dfc47e']} as const;
+export const themes={BEIGE:['#fcf7ef','#ead5bc','#996039'],PINK:['#fff3f5','#f3c9d4','#bd5277'],GREEN:['#f5f8ee','#d5e5c1','#648344'],BLUE:['#f0f7fc','#c9dff0','#487ca8'],LAVENDER:['#f8f3fc','#e0d0f0','#8d64b0'],GRAY:['#f6f6f6','#dedee2','#70737c'],YELLOW:['#fffaeb','#f7e2a2','#a47a20']} as const;
 export type Theme=keyof typeof themes;
 export type SettingsData={nickname:string;email:string;loginId:string;visibility:'PUBLIC'|'PRIVATE';themeColor:Theme};
 const base=(process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/users/me/settings';
