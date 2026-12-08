@@ -1,6 +1,6 @@
-import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
+import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query';
 import {SpaceThemeContext,useSpaceTheme,tintStyles} from './src/features/user/SpaceTheme';
-import Settings,{themes,type SettingsData,type Theme} from './src/features/user/Settings';
+import Settings,{themes,fetchSettings,settingsKey,type SettingsData,type Theme} from './src/features/user/Settings';
 import FollowPanel from './src/features/space/FollowPanel';
 import Anniversaries from './src/features/space/Anniversaries';
 import React,{useEffect,useState,useRef} from 'react';
@@ -56,7 +56,8 @@ function Main(){
  const space=session?.spaceId;
  const [visitSpaceId,setVisitSpaceId]=useState<number|undefined>(undefined),[followNotice,setFollowNotice]=useState(0);
  const [settings,setSettings]=useState<SettingsData|null>(null),[theme,setTheme]=useState<Theme>('BEIGE');
- useEffect(()=>{setSettings(null);setTheme('BEIGE');if(!session)return;let active=true;fetch((process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/users/me/settings',{headers:{Authorization:'Bearer '+session.token}}).then(r=>r.ok?r.json():Promise.reject()).then(d=>{if(active){setSettings(d);setTheme(d.themeColor in themes?d.themeColor:'BEIGE')}}).catch(()=>{});return()=>{active=false}},[session?.user.id]);
+ const settingsQuery=useQuery({queryKey:settingsKey,queryFn:()=>fetchSettings(session!.token),enabled:!!session,staleTime:600000});
+ useEffect(()=>{const d=settingsQuery.data;if(d){setSettings(d);setTheme(d.themeColor in themes?d.themeColor:'BEIGE')}},[settingsQuery.data]);
  const palette=themes[theme];
  const pageBackground=session?(mainTab==='내 공간'?palette[0]:themes.BEIGE[0]):'#f8fafc';
  const spaceStyles=tintStyles(s,palette);
