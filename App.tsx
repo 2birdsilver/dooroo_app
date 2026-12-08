@@ -1,3 +1,4 @@
+import DiaryImage from './src/features/diary/components/DiaryImage';
 import {QueryClient,QueryClientProvider,useQuery} from '@tanstack/react-query';
 import {SpaceThemeContext,useSpaceTheme,tintStyles} from './src/features/user/SpaceTheme';
 import Settings,{themes,fetchSettings,settingsKey,type SettingsData,type Theme} from './src/features/user/Settings';
@@ -26,11 +27,6 @@ function Button({label,onPress,disabled=false,dim=disabled,style}:{label:string;
 const photoImportColors:Record<Theme,string>={BEIGE:'#80583E',PINK:'#A65F73',GREEN:'#607A45',BLUE:'#48778A',LAVENDER:'#88618F',GRAY:'#706C69',YELLOW:'#92701F'};
 function TodayWriteHint(){const motion=useRef(new Animated.Value(0)).current;useEffect(()=>{const animation=Animated.loop(Animated.sequence([Animated.timing(motion,{toValue:1,duration:500,easing:Easing.inOut(Easing.ease),useNativeDriver:true}),Animated.timing(motion,{toValue:0,duration:500,easing:Easing.inOut(Easing.ease),useNativeDriver:true})]));animation.start();return()=>animation.stop()},[motion]);return <Animated.View pointerEvents="none" accessible={false} style={{position:'absolute',right:-9,bottom:-12,zIndex:2,transform:[{translateX:motion.interpolate({inputRange:[0,1],outputRange:[0,-5]})},{translateY:motion.interpolate({inputRange:[0,1],outputRange:[0,-4]})},{rotate:motion.interpolate({inputRange:[0,1],outputRange:['-12deg','12deg']})}]}}><Text style={{fontSize:26}}>✍🏻</Text></Animated.View>}
 function PhotoTapHint({color,background}:{color:string;background:string}){const y=useRef(new Animated.Value(0)).current;useEffect(()=>{const animation=Animated.loop(Animated.sequence([Animated.timing(y,{toValue:-6,duration:600,easing:Easing.inOut(Easing.ease),useNativeDriver:true}),Animated.timing(y,{toValue:0,duration:600,easing:Easing.inOut(Easing.ease),useNativeDriver:true})]));animation.start();return()=>animation.stop()},[y]);return <Animated.View pointerEvents="none" accessible={false} style={{position:'absolute',right:8,bottom:-9,zIndex:2,transform:[{translateY:y},{rotate:'-12deg'}]}}><View style={{flexDirection:"row",alignItems:"center",gap:2}}><Text style={{fontSize:11,fontWeight:"800",fontStyle:"italic",color,backgroundColor:background,borderRadius:5,paddingHorizontal:4,paddingVertical:1}}>click!</Text><Text style={{fontSize:21}}>👆🏻</Text></View></Animated.View>}
-function DiaryImage({uri,flush=false}:{uri:string;flush?:boolean}){
- const [ratio,setRatio]=useState(1);
- useEffect(()=>{setRatio(1)},[uri]);
- return <Image source={{uri}} onLoad={e=>{const {width,height}=e.nativeEvent.source;if(width>0&&height>0)setRatio(width/height)}} style={{width:'100%',aspectRatio:ratio,borderRadius:flush?0:10}} resizeMode="contain"/>;
-}
 function Main(){
  const {session,loading,login,logout}=useAuth();
  const scrollRef=useRef<ScrollView>(null);
