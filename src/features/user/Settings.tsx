@@ -1,6 +1,6 @@
 import React,{useEffect,useState} from 'react';
 import {View,Text,TextInput,Pressable} from 'react-native';
-export const themes={BEIGE:['#faf4ec','#f4e8d9','#b87a52'],PINK:['#fff9f6','#fbece7','#e4b7ae'],GREEN:['#fbfcf5','#f0f3e5','#c6d1ae'],BLUE:['#f8fafb','#edf2f3','#b7cbd0'],LAVENDER:['#fdf9fc','#f5edf3','#d6bfd2'],GRAY:['#fcfaf7','#f2eeea','#cfc4b9']} as const;
+export const themes={BEIGE:['#faf4ec','#f4e8d9','#b87a52'],PINK:['#fffaf8','#fdf1ed','#f0d4cc'],GREEN:['#fdfdf8','#f5f6ec','#dce3cc'],BLUE:['#fbfcfc','#f1f5f6','#d4e2e5'],LAVENDER:['#fefbfe','#f8f1f7','#e8d8e6'],GRAY:['#fdfbf9','#f6f2ee','#e4dcd3'],YELLOW:['#fffdf5','#fff7df','#f3e5b7']} as const;
 export type Theme=keyof typeof themes;
 export type SettingsData={nickname:string;email:string;loginId:string;visibility:'PUBLIC'|'PRIVATE';themeColor:Theme};
 const base=(process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/users/me/settings';
