@@ -5,6 +5,7 @@ const DIARY_URL = `${BASE_URL}/api/diary`;
 
 export interface DiaryRequestDto {
   photos?: DiaryPhoto[];
+  visibility?: Diary['visibility'];
   userId: number;
   spaceId: number;
   diaryDate: string;
