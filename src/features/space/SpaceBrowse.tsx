@@ -14,7 +14,7 @@ const base=process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com';
 const card={backgroundColor:'#fff8f0',borderRadius:12,padding:14,gap:10} as const;
 const button={backgroundColor:'#b87a52',padding:12,borderRadius:10} as const;
 const key=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-export default function SpaceBrowse({token,initialSpaceId,ownSpaceId,onOwn,onComposerFocus}:{token:string;initialSpaceId?:number;ownSpaceId?:number;onOwn?:()=>void;onComposerFocus?:()=>void}){
+export default function SpaceBrowse({token,initialSpaceId,ownSpaceId,onOwn,onComposerFocus}:{token:string;initialSpaceId?:number;ownSpaceId?:number;onOwn?:()=>void;onComposerFocus?:(delta?:number)=>void}){
  const [searchOpen,SO]=useState(false),[feed,Feed]=useState<any[]>([]),[feedPage,FP]=useState(0),[feedMore,FM]=useState(false),[feedBusy,FB]=useState(false),[feedError,FE]=useState('');
  const [q,Q]=useState(''),[results,R]=useState<Profile[]>([]),[profile,P]=useState<Profile|null>(null),[busy,B]=useState(false),[error,E]=useState(''),[searched,S]=useState(false),[page,G]=useState(0),[term,T]=useState(''),[more,M]=useState(false);
  const [tab,U]=useState<'홈'|'일기'|'방명록'>('홈'),[date,D]=useState(new Date()),[diary,J]=useState<Diary|null>(null),[loading,L]=useState(false),[diaryError,F]=useState('');
