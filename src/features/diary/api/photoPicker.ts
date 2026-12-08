@@ -4,8 +4,8 @@ import * as Picker from 'expo-image-picker';
 import * as Media from 'expo-media-library/legacy';
 import * as Manipulator from 'expo-image-manipulator';
 import {localDateTime,type PhotoDraft} from '../types/photoDraft';
-export async function pickPhotos():Promise<PhotoDraft[]>{
- const r=await Picker.launchImageLibraryAsync({mediaTypes:['images'],allowsMultipleSelection:true,selectionLimit:100,quality:1});
+export async function pickPhotos(limit:number):Promise<PhotoDraft[]>{
+ const r=await Picker.launchImageLibraryAsync({mediaTypes:['images'],allowsMultipleSelection:true,selectionLimit:limit,quality:1});
  return r.canceled?[]:r.assets.map(a=>({imageUrl:a.uri,localUri:a.uri,localKey:a.assetId||a.uri,caption:''}));
 }
 const photoCache=new Map<string,{expires:number;photos:PhotoDraft[]}>();
@@ -22,9 +22,9 @@ export async function photosForDate(date:Date):Promise<PhotoDraft[]>{
   for(const a of page.assets){
    if(a.creationTime<start.getTime()){past=true;break;}
    if(a.creationTime>=end.getTime())continue;
-   assets.push(a);if(assets.length>=100)break;
+   assets.push(a);
   }
-  if(past||assets.length>=100)break;
+  if(past)break;
   cursor=page.hasNextPage?page.endCursor:undefined;
  }while(cursor);
  const result:PhotoDraft[]=[];
