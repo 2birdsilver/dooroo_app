@@ -8,7 +8,7 @@ export default function FollowPanel({spaceId,token,own=false,onVisit,onChange,in
  const url=base+'/api/spaces/'+spaceId+'/follow';
  async function req(path='',method='GET'){const r=await fetch(url+path,{method,headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error('팔로우 요청 실패 (HTTP '+r.status+')');return r.json()}
  useEffect(()=>{let active=true;req().then(d=>{if(active)S(d)}).catch(e=>{if(active)E(String(e))});return()=>{active=false}},[spaceId,token]);
- async function list(type:'followers'|'following',p=0){B(true);E('');try{const d:Member[]=await req('/list?type='+type+'&page='+p);R(old=>p?[...old,...d]:d);P(p);M(d.length===20)}catch(e){E(String(e))}finally{B(false)}}
+ async function list(type:'followers'|'following',p=0){B(true);E('');try{const d:Member[]=await req('/list?type='+type+'&page='+p);R(old=>Array.from(new Map((p?[...old,...d]:d).map(x=>[x.userId,x])).values()));P(p);M(d.length===20)}catch(e){E(String(e))}finally{B(false)}}
  function open(type:'followers'|'following'){K(type);R([]);M(false);void list(type)}
  useEffect(()=>{if(initialList)open('followers')},[initialList]);
  async function toggle(){if(!stats||busy)return;B(true);E('');try{const d:Stats=await req('',stats?.followed?'DELETE':'PUT');S(d);onChange?.(d.followed)}catch(e){E(String(e))}finally{B(false)}}
