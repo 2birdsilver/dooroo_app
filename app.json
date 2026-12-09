@@ -29,7 +29,8 @@
       ]
     ],
     "android": {
-      "package": "com.dooroo.app"
+      "package": "com.dooroo.app",
+      "softwareKeyboardLayoutMode": "resize"
     },
     "extra": {
       "eas": {
