@@ -2,6 +2,7 @@ import { Diary, DiaryPhoto } from "../types/diary";
 
 const BASE_URL = (process.env.EXPO_PUBLIC_API_BASE_URL || 'https://dooroo.onrender.com');
 const DIARY_URL = `${BASE_URL}/api/diary`;
+async function timedRead<T>(label:string,read:()=>Promise<T>):Promise<T>{const start=Date.now();try{return await read()}finally{if(__DEV__)console.log('[dooroo performance]',label,Date.now()-start,'ms')}}
 
 export interface DiaryRequestDto {
   photos?: DiaryPhoto[];
@@ -15,7 +16,7 @@ export interface DiaryRequestDto {
 
 export const diaryApi = {
   getDiaryDatesRange: async (spaceId:number,start:string,end:string,token?:string):Promise<string[]> => {
-    const response=await fetch(`${DIARY_URL}/dates/range?spaceId=${spaceId}&start=${start}&end=${end}`,{headers:token?{Authorization:`Bearer ${token}`}:{}});
+    const response=await timedRead('diary-range',()=>fetch(`${DIARY_URL}/dates/range?spaceId=${spaceId}&start=${start}&end=${end}`,{headers:token?{Authorization:`Bearer ${token}`}:{}}));
     if(!response.ok)throw new Error("일기 기록 조회 실패");
     return response.json();
   },
@@ -64,7 +65,7 @@ export const diaryApi = {
     spaceId: number,
     date: string, token?: string,
   ): Promise<Diary | null> => {
-    const response = await fetch(`${DIARY_URL}/space/${spaceId}/date/${date}`,{headers:token?{Authorization:`Bearer ${token}`}:{}});
+    const response = await timedRead('diary-detail',()=>fetch(`${DIARY_URL}/space/${spaceId}/date/${date}`,{headers:token?{Authorization:`Bearer ${token}`}:{}}));
 
     if (!response.ok) throw new Error("날짜별 일기 조회 실패");
 
