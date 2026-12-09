@@ -1,0 +1,23 @@
+{
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://dooroo-dev.onrender.com",
+        "EXPO_PUBLIC_ADS_TEST": "true"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://dooroo.onrender.com",
+        "EXPO_PUBLIC_ADS_TEST": "false"
+      }
+    }
+  }
+}
