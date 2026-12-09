@@ -14,6 +14,11 @@ export interface DiaryRequestDto {
 }
 
 export const diaryApi = {
+  getDiaryDatesRange: async (spaceId:number,start:string,end:string,token?:string):Promise<string[]> => {
+    const response=await fetch(`${DIARY_URL}/dates/range?spaceId=${spaceId}&start=${start}&end=${end}`,{headers:token?{Authorization:`Bearer ${token}`}:{}});
+    if(!response.ok)throw new Error("일기 기록 조회 실패");
+    return response.json();
+  },
   // 1. Create (일기 등록)
   createDiary: async (requestData: DiaryRequestDto, token: string): Promise<Diary> => {
     const response = await fetch(DIARY_URL, {
