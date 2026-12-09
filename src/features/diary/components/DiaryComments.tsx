@@ -3,11 +3,11 @@ import {SpaceThemeContext,useSpaceTheme,tintStyles} from '../../user/SpaceTheme'
 import React,{useEffect,useState,useRef} from 'react';
 import {View,Text,TextInput,Pressable,ActivityIndicator,StyleSheet,Keyboard,Platform,Image,Modal} from 'react-native';
 type Entry={id:number;nickname:string;writerSpaceId?:number|null;writerProfileImage?:string|null;content:string;createdAt:string;canEdit:boolean;canDelete:boolean};
-type Page={content:Entry[];totalElements:number;last:boolean};
+export type CommentPage={content:Entry[];totalElements:number;last:boolean};
 const base=(process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api';
-export default function DiaryComments({diaryId,token,onComposerFocus,onVisit,kind='diary'}:{diaryId:number;token:string;kind?:'diary'|'guestbook';onComposerFocus?:(delta?:number)=>void;onVisit?:(id:number)=>void}){
+export default function DiaryComments({diaryId,token,onComposerFocus,onVisit,initialPage,kind='diary'}:{diaryId:number;token:string;kind?:'diary'|'guestbook';initialPage?:CommentPage;onComposerFocus?:(delta?:number)=>void;onVisit?:(id:number)=>void}){
  const palette=useSpaceTheme();const themed=tintStyles(s,palette);
- const [data,setData]=useState<Page|null>(null),[page,P]=useState(0),[revision,R]=useState(0),[draft,D]=useState(''),[edit,E]=useState<number|null>(null),[confirm,C]=useState<number|null>(null),[confirmEdit,setConfirmEdit]=useState(false),[busy,B]=useState(false),[loading,L]=useState(true),[error,X]=useState('');
+ const [data,setData]=useState<CommentPage|null>(initialPage??null),[page,P]=useState(0),[revision,R]=useState(0),[draft,D]=useState(''),[edit,E]=useState<number|null>(null),[confirm,C]=useState<number|null>(null),[confirmEdit,setConfirmEdit]=useState(false),[busy,B]=useState(false),[loading,L]=useState(!initialPage),[error,X]=useState('');
  const composerRef=useRef<React.ComponentRef<typeof View>>(null),focused=useRef(false),keyboardTop=useRef<number|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [keyboardHeight,setKeyboardHeight]=useState(0);
  function reveal(){if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>{if(!focused.current)return;if(keyboardTop.current===null){onComposerFocus?.();return}composerRef.current?.measureInWindow((_x,y,_w,h)=>{if(!focused.current||keyboardTop.current===null)return;const delta=y+h-keyboardTop.current+80;if(delta>0)onComposerFocus?.(delta)})},350)}
@@ -19,7 +19,7 @@ export default function DiaryComments({diaryId,token,onComposerFocus,onVisit,kin
   if(!res.ok)throw new Error('댓글 요청 실패 (HTTP '+res.status+')');
   return res.status===204?null:res.json();
  }
- useEffect(()=>{let active=true;L(true);X('');request(url+'?page='+page).then((p:Page)=>{if(!active)return;if(page>0&&!p.content.length){P(page-1);return;}setData(p)}).catch(e=>{if(active)X(e.message)}).finally(()=>{if(active)L(false)});return()=>{active=false}},[diaryId,token,page,revision,kind]);
+ useEffect(()=>{if(page===0&&revision===0&&initialPage){setData(initialPage);L(false);X('');return;}let active=true;L(true);X('');request(url+'?page='+page).then((p:CommentPage)=>{if(!active)return;if(page>0&&!p.content.length){P(page-1);return;}setData(p)}).catch(e=>{if(active)X(e.message)}).finally(()=>{if(active)L(false)});return()=>{active=false}},[diaryId,token,page,revision,kind,initialPage]);
  async function save(){if(busy||!draft.trim())return;B(true);X('');try{await request(edit===null?url:itemUrl+edit,edit===null?'POST':'PUT',draft.trim());Keyboard.dismiss();if(edit===null)P(Math.floor((data?.totalElements??0)/10));D('');E(null);R(v=>v+1)}catch(e){X(e instanceof Error?e.message:'댓글 저장 실패')}finally{B(false)}}
  async function remove(id:number){B(true);X('');try{await request(itemUrl+id,'DELETE');C(null);if(edit===id){E(null);D('')}R(v=>v+1)}catch(e){X(e instanceof Error?e.message:'댓글 삭제 실패')}finally{B(false)}}
  const button=(label:string,action:()=>void,disabled=false)=><Pressable disabled={disabled} onPress={action} style={[themed.button,disabled&&{opacity:.45}]}><Text style={{color:'#fff'}}>{label}</Text></Pressable>;
