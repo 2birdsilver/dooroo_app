@@ -1,1 +1,54 @@
-{"expo":{"name":"dooroo","slug":"dooroo-app","version":"1.0.0","orientation":"portrait","web":{"bundler":"metro","output":"single"}}}
+{
+  "expo": {
+    "name": "dooroo",
+    "slug": "dooroo-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "일기에 사진을 추가하기 위해 사진 접근을 허용해주세요.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "일기 날짜의 사진을 불러오기 위해 사진 접근을 허용해주세요.",
+          "savePhotosPermission": false,
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ]
+    ],
+    "android": {
+      "package": "com.dooroo.app",
+      "softwareKeyboardLayoutMode": "resize",
+      "permissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.READ_MEDIA_IMAGES"
+      ]
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ba00591a-07b7-48c9-b47d-d9a431809733"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/ba00591a-07b7-48c9-b47d-d9a431809733"
+    },
+    "ios": {}
+  }
+}

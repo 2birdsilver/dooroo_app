@@ -2,14 +2,15 @@ import type { UserInfo } from "../context/AuthContext";
 
 // 💡 회원가입 요청 데이터 구조 정의
 interface SignupData {
+  loginId: string;
   email: string;
-  password?: string; // 필요에 따라 선택적으로 설정하거나 필수 처리
+  password: string; // 필요에 따라 선택적으로 설정하거나 필수 처리
   nickname: string;
 }
 
 export interface LoginData {
-  email: string;
-  password?: string;
+  loginId: string;
+  password: string;
 }
 
 // 환경 변수 주소 가져오기
@@ -57,3 +58,5 @@ export const loginUser = async (
 
   return handleResponse(response);
 };
+
+export async function checkLoginId(loginId:string):Promise<boolean>{const r=await fetch(USER_URL+'/login-id/availability?loginId='+encodeURIComponent(loginId));const data=await handleResponse(r);return data.available===true;}
