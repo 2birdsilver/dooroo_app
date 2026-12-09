@@ -30,6 +30,11 @@
     ],
     "android": {
       "package": "com.dooroo.app"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "ba00591a-07b7-48c9-b47d-d9a431809733"
+      }
     }
   }
 }
