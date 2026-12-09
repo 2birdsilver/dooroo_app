@@ -49,6 +49,7 @@
     "updates": {
       "url": "https://u.expo.dev/ba00591a-07b7-48c9-b47d-d9a431809733"
     },
-    "ios": {}
+    "ios": {},
+    "icon": "./assets/dooroo-logo.png"
   }
 }
