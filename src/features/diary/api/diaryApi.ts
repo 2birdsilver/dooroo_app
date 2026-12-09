@@ -102,6 +102,6 @@ export const diaryApi = {
     const response = await fetch(`${DIARY_URL}/${id}`, {
       method: "DELETE", headers: {Authorization: `Bearer ${token}`},
     });
-    if (!response.ok) throw new Error("일기 삭제 실패");
+    if (!response.ok) throw new Error(`일기 삭제 실패 (HTTP ${response.status})`);
   },
 };
