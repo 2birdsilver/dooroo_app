@@ -1,0 +1,60 @@
+name: Expo OTA update
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: expo-ota-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  update:
+    if: github.ref_name == 'dev' || github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check OTA compatibility
+        id: guard
+        env:
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          echo "publish=false" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" != push ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            echo "::warning::No verified push baseline; use reviewed CLI update instead."
+            exit 0
+          fi
+          changed="$(git diff --name-only "$BEFORE" HEAD)"
+          if [ -z "$changed" ]; then exit 0; fi
+          if printf '%s\n' "$changed" | grep -Ev '^(App\.tsx|src/.*\.(tsx?|jsx?|css)|README\.md|\.github/workflows/eas-update\.yml)$'; then
+            echo "::warning::Potential native/config change; review and rebuild if needed."
+            exit 0
+          fi
+          if ! printf '%s\n' "$changed" | grep -Eq '^(App\.tsx|src/)'; then exit 0; fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.publish == 'true'
+        with:
+          node-version: '22'
+          cache: npm
+      - uses: expo/expo-github-action@v8
+        if: steps.guard.outputs.publish == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - if: steps.guard.outputs.publish == 'true'
+        run: npm ci
+      - if: steps.guard.outputs.publish == 'true'
+        run: npm run build:editor
+      - name: Publish Android OTA
+        if: steps.guard.outputs.publish == 'true'
+        env:
+          BRANCH: ${{ github.ref_name }}
+          EXPO_PUBLIC_ADS_TEST: ${{ github.ref_name == 'dev' && 'true' || 'false' }}
+        run: |
+          CHANNEL=preview
+          if [ "$BRANCH" = main ]; then CHANNEL=production; fi
+          eas update --channel "$CHANNEL" --environment "$CHANNEL" --platform android --non-interactive --message "GitHub ${GITHUB_SHA:0:12}"
