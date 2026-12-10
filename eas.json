@@ -1,4 +1,3 @@
-
 {
   "build": {
     "preview": {
@@ -20,7 +19,11 @@
       "env": {
         "EXPO_PUBLIC_ADS_TEST": "false"
       },
-      "environment": "production"
+      "environment": "production",
+      "autoIncrement": true
     }
+  },
+  "cli": {
+    "appVersionSource": "remote"
   }
 }
