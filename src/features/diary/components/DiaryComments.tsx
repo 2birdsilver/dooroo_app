@@ -5,7 +5,7 @@ import {View,Text,TextInput,Pressable,ActivityIndicator,StyleSheet,Keyboard,Plat
 type Entry={id:number;nickname:string;writerSpaceId?:number|null;writerProfileImage?:string|null;content:string;createdAt:string;canEdit:boolean;canDelete:boolean};
 export type CommentPage={content:Entry[];totalElements:number;last:boolean};
 const base=(process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api';
-export default function DiaryComments({diaryId,token,onComposerFocus,onVisit,initialPage,kind='diary'}:{diaryId:number;token:string;kind?:'diary'|'guestbook';initialPage?:CommentPage;onComposerFocus?:(delta?:number)=>void;onVisit?:(id:number)=>void}){
+export default function DiaryComments({diaryId,token,onComposerFocus,onVisit,initialPage,onCommentsChanged,kind='diary'}:{diaryId:number;token:string;kind?:'diary'|'guestbook';initialPage?:CommentPage;onCommentsChanged?:(id:number,page:CommentPage)=>void;onComposerFocus?:(delta?:number)=>void;onVisit?:(id:number)=>void}){
  const palette=useSpaceTheme();const themed=tintStyles(s,palette);
  const [data,setData]=useState<CommentPage|null>(initialPage??null),[page,P]=useState(0),[revision,R]=useState(0),[draft,D]=useState(''),[edit,E]=useState<number|null>(null),[confirm,C]=useState<number|null>(null),[confirmEdit,setConfirmEdit]=useState(false),[busy,B]=useState(false),[loading,L]=useState(!initialPage),[error,X]=useState('');
  const composerRef=useRef<React.ComponentRef<typeof View>>(null),focused=useRef(false),keyboardTop=useRef<number|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -19,7 +19,7 @@ export default function DiaryComments({diaryId,token,onComposerFocus,onVisit,ini
   if(!res.ok)throw new Error('댓글 요청 실패 (HTTP '+res.status+')');
   return res.status===204?null:res.json();
  }
- useEffect(()=>{if(page===0&&revision===0&&initialPage){setData(initialPage);L(false);X('');return;}let active=true;L(true);X('');request(url+'?page='+page).then((p:CommentPage)=>{if(!active)return;if(page>0&&!p.content.length){P(page-1);return;}setData(p)}).catch(e=>{if(active)X(e.message)}).finally(()=>{if(active)L(false)});return()=>{active=false}},[diaryId,token,page,revision,kind,initialPage]);
+ useEffect(()=>{if(page===0&&revision===0&&initialPage){setData(initialPage);L(false);X('');return;}let active=true;L(true);X('');request(url+'?page='+page).then((p:CommentPage)=>{if(!active)return;if(page>0&&!p.content.length){P(page-1);return;}setData(p);if(revision>0){if(page===0)onCommentsChanged?.(diaryId,p);else void request(url+'?page=0').then((first:CommentPage)=>{if(active)onCommentsChanged?.(diaryId,first)}).catch(()=>{})}}).catch(e=>{if(active)X(e.message)}).finally(()=>{if(active)L(false)});return()=>{active=false}},[diaryId,token,page,revision,kind,initialPage]);
  async function save(){if(busy||!draft.trim())return;B(true);X('');try{await request(edit===null?url:itemUrl+edit,edit===null?'POST':'PUT',draft.trim());Keyboard.dismiss();if(edit===null)P(Math.floor((data?.totalElements??0)/10));D('');E(null);R(v=>v+1)}catch(e){X(e instanceof Error?e.message:'댓글 저장 실패')}finally{B(false)}}
  async function remove(id:number){B(true);X('');try{await request(itemUrl+id,'DELETE');C(null);if(edit===id){E(null);D('')}R(v=>v+1)}catch(e){X(e instanceof Error?e.message:'댓글 삭제 실패')}finally{B(false)}}
  const button=(label:string,action:()=>void,disabled=false)=><Pressable disabled={disabled} onPress={action} style={[themed.button,disabled&&{opacity:.45}]}><Text style={{color:'#fff'}}>{label}</Text></Pressable>;
