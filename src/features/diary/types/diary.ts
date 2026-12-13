@@ -2,6 +2,7 @@ export interface DiaryPhoto { id?: number; imageUrl: string; caption?: string | 
 export interface Diary {
   photos?: DiaryPhoto[];
   visibility?: 'PUBLIC' | 'FOLLOWER' | 'PRIVATE';
+  viewCount?: number;
   id: number;
   userId: number;
   spaceId: number;
