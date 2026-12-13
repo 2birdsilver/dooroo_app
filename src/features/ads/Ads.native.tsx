@@ -4,7 +4,7 @@ import Constants from 'expo-constants';
 let sdk:any=null;
 if(Platform.OS==='android'&&Constants.appOwnership!=='expo'&&TurboModuleRegistry.get('RNGoogleMobileAdsModule')){try{sdk=require('react-native-google-mobile-ads')}catch{}}
 let initialization:Promise<any>|undefined;
-function init(){return initialization??=(sdk?Promise.resolve().then(()=>sdk.default().initialize()):Promise.resolve())}
+function init(){return initialization??=(sdk?Promise.resolve().then(async()=>{await sdk.default().setRequestConfiguration({maxAdContentRating:sdk.MaxAdContentRating.G});return sdk.default().initialize()}):Promise.resolve())}
 const test=__DEV__||process.env.EXPO_PUBLIC_ADS_TEST!=='false';
 function Banner({kind}:{kind:'diary'|'settings'}){const [ready,R]=useState(false),[attempt,Attempt]=useState(0),[failed,F]=useState(false);useEffect(()=>{let active=true;if(sdk)init().then(()=>{if(active)R(true)}).catch(()=>{});return()=>{active=false}},[]);useEffect(()=>{if(!failed||attempt>=3)return;const timer=setTimeout(()=>{Attempt(v=>v+1);F(false)},5000*(attempt+1));return()=>clearTimeout(timer)},[failed,attempt]);const id=test?sdk?.TestIds.BANNER:kind==='diary'?process.env.EXPO_PUBLIC_ADMOB_ANDROID_DIARY_ID:process.env.EXPO_PUBLIC_ADMOB_ANDROID_SETTINGS_ID;if(!ready||failed||!id)return null;return <View style={{alignItems:'center',marginVertical:20}}><sdk.BannerAd key={attempt} unitId={id} size={sdk.BannerAdSize.BANNER} requestOptions={{requestNonPersonalizedAdsOnly:true}} onAdFailedToLoad={()=>F(true)}/></View>}
 export function DiaryBanner(){return <Banner kind="diary"/>}
