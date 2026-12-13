@@ -15,6 +15,11 @@ export interface DiaryRequestDto {
 }
 
 export const diaryApi = {
+  recordView: async (id:number,token:string):Promise<number> => {
+    const response=await fetch(`${DIARY_URL}/${id}/view`,{method:'POST',headers:{Authorization:`Bearer ${token}`}});
+    if(!response.ok)throw new Error('조회수 집계 실패');
+    return (await response.json()).viewCount;
+  },
   getDiaryList: async (spaceId:number,token:string):Promise<Diary[]> => {
     const response=await fetch(`${DIARY_URL}/space/${spaceId}`,{headers:{Authorization:`Bearer ${token}`}});
     if(response.status===204)return [];
