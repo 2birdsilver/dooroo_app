@@ -1,12 +1,29 @@
+import {Platform} from 'react-native';
 import {File} from 'expo-file-system';
 import {fetch} from 'expo/fetch';
 import * as Picker from 'expo-image-picker';
 import * as Media from 'expo-media-library/legacy';
 import * as Manipulator from 'expo-image-manipulator';
 import {localDateTime,type PhotoDraft} from '../types/photoDraft';
+function exifTakenAt(exif:Record<string,unknown>|null|undefined):string|undefined{
+ if(!exif)return undefined;
+ for(const key of ['DateTimeOriginal','DateTimeDigitized','DateTime','CreateDate']){
+  const value=exif[key];if(typeof value!=='string')continue;
+  const m=value.match(/^(\d{4})[:\-](\d{2})[:\-](\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+  if(m&&Number(m[1])>0)return m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]+':'+(m[6]||'00');
+ }
+ return undefined;
+}
 export async function pickPhotos(limit:number):Promise<PhotoDraft[]>{
- const r=await Picker.launchImageLibraryAsync({mediaTypes:['images'],allowsMultipleSelection:true,selectionLimit:limit,quality:1});
- return r.canceled?[]:r.assets.map(a=>({imageUrl:a.uri,localUri:a.uri,localKey:a.assetId||a.uri,caption:''}));
+ const r=await Picker.launchImageLibraryAsync({mediaTypes:['images'],allowsMultipleSelection:true,selectionLimit:limit,quality:1,exif:true});
+ if(r.canceled)return [];
+ return Promise.all(r.assets.map(async a=>{
+  let takenAt=exifTakenAt(a.exif);
+  if(!takenAt&&a.assetId&&Platform.OS!=='web'){
+   try{const info=await Media.getAssetInfoAsync(a.assetId,{shouldDownloadFromNetwork:false});takenAt=exifTakenAt(info.exif);if(!takenAt&&info.creationTime>0)takenAt=localDateTime(new Date(info.creationTime));}catch{/* Metadata may be unavailable under limited permissions. */}
+  }
+  return {imageUrl:a.uri,localUri:a.uri,localKey:a.assetId||a.uri,caption:'',takenAt};
+ }));
 }
 const photoCache=new Map<string,{expires:number;photos:PhotoDraft[]}>();
 export async function photosForDate(date:Date):Promise<PhotoDraft[]>{
