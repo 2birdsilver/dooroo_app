@@ -15,6 +15,14 @@ export interface DiaryRequestDto {
 }
 
 export const diaryApi = {
+  getDiaryList: async (spaceId:number,token:string):Promise<Diary[]> => {
+    const response=await fetch(`${DIARY_URL}/space/${spaceId}`,{headers:{Authorization:`Bearer ${token}`}});
+    if(response.status===204)return [];
+    if(!response.ok)throw new Error('일기 목록 조회 실패');
+    const data=await response.json();
+    if(!Array.isArray(data))throw new Error('일기 목록 응답 형식 오류');
+    return data.sort((a:Diary,b:Diary)=>b.diaryDate.localeCompare(a.diaryDate));
+  },
   getDiaryDatesRange: async (spaceId:number,start:string,end:string,token?:string):Promise<string[]> => {
     const response=await timedRead('diary-range',()=>fetch(`${DIARY_URL}/dates/range?spaceId=${spaceId}&start=${start}&end=${end}`,{headers:token?{Authorization:`Bearer ${token}`}:{}}));
     if(!response.ok)throw new Error("일기 기록 조회 실패");
