@@ -1,5 +1,6 @@
 import React,{createContext,useContext,useEffect,useState,useRef} from 'react';
 import {Platform,AppState} from 'react-native';
+import {registerPush,unregisterPush} from './pushRegistration';
 import * as SecureStore from 'expo-secure-store';
 export interface UserInfo {id:number;loginId?:string|null;email:string|null;nickname:string}
 type Session={token:string;user:UserInfo;spaceId:number;refreshToken?:string};
@@ -30,6 +31,7 @@ export function AuthProvider({children}:{children:React.ReactNode}){
  }
  useEffect(()=>{(async()=>{try{const v=await storage.get();if(v){const saved:Session=JSON.parse(v);current.current=saved;if(saved.refreshToken)await renew(saved);else if(expiresAt(saved.token)>Date.now())apply(saved);else await storage.remove();}}catch{}finally{setLoading(false)}})()},[]);
  useEffect(()=>{const check=()=>{const s=current.current;if(s&&expiresAt(s.token)-Date.now()<300000)void renew(s)};const timer=setInterval(check,30000);const sub=AppState.addEventListener('change',state=>{if(state==='active')check()});return()=>{clearInterval(timer);sub.remove()}},[]);
- return <Context.Provider value={{session,loading,login:async(s,remember=false)=>{generation.current++;if(remember){const data=await request('/session',{},s.token);s={...s,refreshToken:data.refreshToken};await storage.set(JSON.stringify(s))}else await storage.remove();apply(s)},logout:async()=>{generation.current++;const s=current.current;await storage.remove();apply(null);if(s?.refreshToken)await request('/session/revoke',{refreshToken:s.refreshToken})}}}>{children}</Context.Provider>;
+ useEffect(()=>{if(!session)return;let active=true;const sync=()=>{void registerPush(session.token,()=>active&&current.current?.user.id===session.user.id).catch(()=>{});};sync();const sub=AppState.addEventListener('change',state=>{if(state==='active')sync();});return()=>{active=false;sub.remove();};},[session?.token]);
+ return <Context.Provider value={{session,loading,login:async(s,remember=false)=>{generation.current++;if(remember){const data=await request('/session',{},s.token);s={...s,refreshToken:data.refreshToken};await storage.set(JSON.stringify(s))}else await storage.remove();apply(s)},logout:async()=>{generation.current++;const s=current.current;current.current=null;if(s)await unregisterPush(s.token).catch(()=>{});await storage.remove();apply(null);if(s?.refreshToken)await request('/session/revoke',{refreshToken:s.refreshToken})}}}>{children}</Context.Provider>;
 }
 export function useAuth(){const c=useContext(Context);if(!c)throw new Error('Missing AuthProvider');return c}
