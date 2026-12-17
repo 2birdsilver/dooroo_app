@@ -23,6 +23,9 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           echo "publish=false" >> "$GITHUB_OUTPUT"
+          # Pause OTA until the new native push-enabled runtime is built and verified.
+          echo "::notice::OTA paused for native push notification migration."
+          exit 0
           if [ "$EVENT" != push ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             echo "::warning::No verified push baseline; use reviewed CLI update instead."
             exit 0
