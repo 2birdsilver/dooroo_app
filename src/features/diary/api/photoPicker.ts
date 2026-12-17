@@ -5,10 +5,10 @@ import * as Picker from 'expo-image-picker';
 import * as Media from 'expo-media-library/legacy';
 import * as Manipulator from 'expo-image-manipulator';
 import {localDateTime,type PhotoDraft} from '../types/photoDraft';
-function exifTakenAt(exif:Record<string,unknown>|null|undefined):string|undefined{
+function exifTakenAt(exif:object|null|undefined):string|undefined{
  if(!exif)return undefined;
  for(const key of ['DateTimeOriginal','DateTimeDigitized','DateTime','CreateDate']){
-  const value=exif[key];if(typeof value!=='string')continue;
+  const value=(exif as Record<string,unknown>)[key];if(typeof value!=='string')continue;
   const m=value.match(/^(\d{4})[:\-](\d{2})[:\-](\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
   if(m&&Number(m[1])>0)return m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]+':'+(m[6]||'00');
  }
