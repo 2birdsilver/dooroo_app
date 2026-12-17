@@ -8,8 +8,8 @@ function launcherIcons() {
  const source = PNG.sync.read(fs.readFileSync(path.join(dir, 'dooroo-logo.png')));
  const size = 1024;
  const bg = [250, 245, 237];
- // The source includes transparent margins; fit the entire source within 60%.
- const scale = Math.min(size * 0.60 / source.width, size * 0.60 / source.height);
+ // The source includes transparent margins; fit the entire source within 48% of the adaptive canvas (inside the circular safe zone).
+ const scale = Math.min(size * 0.48 / source.width, size * 0.48 / source.height);
  const w = Math.round(source.width * scale), h = Math.round(source.height * scale);
  const left = Math.floor((size-w)/2), top = Math.floor((size-h)/2);
  const foreground = new PNG({width:size,height:size});
