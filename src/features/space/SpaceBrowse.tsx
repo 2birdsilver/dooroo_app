@@ -26,7 +26,7 @@ export default function SpaceBrowse({adsActive,token,initialSpaceId,ownSpaceId,o
  const perfClient=useQueryClient();
  const [searchOpen,SO]=useState(false),[feed,Feed]=useState<any[]>([]),[feedPage,FP]=useState(0),[feedMore,FM]=useState(false),[feedBusy,FB]=useState(false),[feedError,FE]=useState('');
  const [blockConfirm,setBlockConfirm]=useState(false),[blockBusy,setBlockBusy]=useState(false),[blockError,setBlockError]=useState('');
- const grassRef=React.useRef<ScrollView>(null);const grassPositioned=React.useRef(false);
+ const grassRef=React.useRef<React.ComponentRef<typeof ScrollView>>(null);const grassPositioned=React.useRef(false);
 
  const [visitStats,setVisitStats]=useState<{today:number;total:number}|null>(null);const visitRequest=React.useRef(0);
  const [q,Q]=useState(''),[results,R]=useState<Profile[]>([]),[profile,P]=useState<Profile|null>(null),[busy,B]=useState(false),[error,E]=useState(''),[searched,S]=useState(false),[page,G]=useState(0),[term,T]=useState(''),[more,M]=useState(false);
