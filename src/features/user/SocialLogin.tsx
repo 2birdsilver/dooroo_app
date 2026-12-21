@@ -13,7 +13,7 @@ export default function SocialLogin({disabled,onSession}:{disabled:boolean;remem
  async function signup(){if(busy||disabled||!token||!agreed||!nickname.trim())return;B(true);E('');try{await onSession(await socialApi.signup('KAKAO',token,nickname.trim(),agreed,agreed));T('')}catch(e){E(e instanceof Error?e.message:'회원가입에 실패했습니다.')}finally{B(false)}}
  return <View style={{gap:10,marginTop:12,borderTopWidth:1,borderColor:'#ddd',paddingTop:12}}>
  {!token?<Pressable accessibilityRole="button" disabled={busy||disabled} onPress={start} style={{backgroundColor:'#FEE500',padding:14,borderRadius:8,alignItems:'center',opacity:(busy||disabled)?0.5:1}}><Text style={{color:'#191919',fontWeight:'600'}}>카카오 로그인</Text></Pressable>:<>
- <Text style={{fontWeight:'600'}}>카카오로 두루 시작하기</Text><TextInput value={nickname} onChangeText={N} maxLength={10} placeholder="닉네임 (최대 10자)" style={{borderWidth:1,borderColor:'#ccc',padding:12,borderRadius:8}}/>
+ <Text style={{fontWeight:'600'}}>카카오로 두루 시작하기</Text><Text style={{fontWeight:'600'}}>닉네임 *</Text><Text>두루에서 사용할 닉네임을 입력해 주세요.</Text><TextInput value={nickname} onChangeText={N} maxLength={10} placeholder="닉네임 (최대 10자)" style={{borderWidth:1,borderColor:'#ccc',padding:12,borderRadius:8}}/>
  <Pressable onPress={()=>P(policy==='terms'?null:'terms')}><Text>서비스 이용약관 보기 ›</Text></Pressable>{policy==='terms'&&<PolicyText kind="terms"/>}
  <Pressable onPress={()=>P(policy==='privacy'?null:'privacy')}><Text>개인정보처리방침 보기 ›</Text></Pressable>{policy==='privacy'&&<PolicyText kind="privacy"/>}
  <Pressable accessibilityRole="checkbox" accessibilityState={{checked:agreed}} onPress={()=>A(!agreed)}><Text>{agreed?'☑':'☐'} 이용약관 및 개인정보처리방침 동의 (필수)</Text></Pressable>
