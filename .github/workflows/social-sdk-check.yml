@@ -1,0 +1,27 @@
+name: 소셜 로그인 SDK 호환성 검증
+on:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/social-sdk-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kakao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx expo install @react-native-kakao/core @react-native-kakao/user
+      - run: npm ls @react-native-kakao/core @react-native-kakao/user
+      - run: npx expo install --check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kakao-dependencies
+          path: |
+            package.json
+            package-lock.json
