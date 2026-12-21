@@ -1,6 +1,7 @@
+import {ThemedView as View,ThemedText as Text,ThemedPressable as Pressable,ThemedInput as TextInput} from '../../user/SpaceTheme';
 import React,{useState} from 'react';
 import {koreaToday} from '../../koreaTime';
-import {View,Text,Pressable,StyleSheet,Image,Modal,TextInput} from 'react-native';
+import {StyleSheet,Image,Modal} from 'react-native';
 import type {Diary} from '../types/diary';
 import {useSpaceTheme,tintStyles} from '../../user/SpaceTheme';
 const dateKey=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');

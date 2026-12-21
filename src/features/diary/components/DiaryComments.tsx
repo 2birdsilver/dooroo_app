@@ -1,8 +1,9 @@
+import {ThemedView as View,ThemedText as Text,ThemedInput as TextInput,ThemedPressable as Pressable} from '../../user/SpaceTheme';
 import {koreaTimestamp} from '../../koreaTime';
 import {ReportButton} from '../../user/Moderation';
 import {SpaceThemeContext,useSpaceTheme,tintStyles} from '../../user/SpaceTheme';
 import React,{useEffect,useState,useRef} from 'react';
-import {View,Text,TextInput,Pressable,ActivityIndicator,StyleSheet,Keyboard,Platform,Image,Modal} from 'react-native';
+import {ActivityIndicator,StyleSheet,Keyboard,Platform,Image,Modal} from 'react-native';
 type Entry={id:number;nickname:string;writerSpaceId?:number|null;writerProfileImage?:string|null;content:string;createdAt:string;canEdit:boolean;canDelete:boolean};
 export type CommentPage={content:Entry[];totalElements:number;last:boolean};
 const base=(process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api';

@@ -1,10 +1,11 @@
+import {ThemedView as View,ThemedText as Text,ThemedInput as TextInput,ThemedPressable as Pressable} from '../user/SpaceTheme';
 import {koreaTimestamp} from '../koreaTime';
 import {ReportButton} from '../user/Moderation';
 import DiaryComments,{type CommentPage} from '../diary/components/DiaryComments';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {SpaceThemeContext,useSpaceTheme,tintStyles} from '../user/SpaceTheme';
 import React,{useEffect,useState,useRef} from 'react';
-import {View,Text,TextInput,Pressable,ActivityIndicator,Image,Keyboard,Platform,Modal} from 'react-native';
+import {ActivityIndicator,Image,Keyboard,Platform,Modal} from 'react-native';
 type Entry={id:number;writerSpaceId?:number|null;writerNickname:string;writerProfileImage?:string|null;content:string;visibility:'PUBLIC'|'PRIVATE';createdAt:string;canEdit:boolean;canDelete:boolean};
 const base=(process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/guestbooks';
 export default function Guestbook({spaceId,token,nickname,onVisit,onComposerFocus}:{spaceId:number;token:string;nickname:string;onVisit?:(id:number)=>void;onComposerFocus?:(delta?:number)=>void}){

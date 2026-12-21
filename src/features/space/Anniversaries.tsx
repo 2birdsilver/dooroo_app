@@ -1,8 +1,9 @@
+import {ThemedView as View,ThemedText as Text,ThemedInput as TextInput,ThemedPressable as Pressable} from '../user/SpaceTheme';
 import {koreaToday} from '../koreaTime';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {SpaceThemeContext,useSpaceTheme,tintStyles} from '../user/SpaceTheme';
 import React,{useEffect,useState} from 'react';
-import {View,Text,TextInput,Pressable,Keyboard,ActivityIndicator,Modal,ScrollView} from 'react-native';
+import {Keyboard,ActivityIndicator,Modal,ScrollView} from 'react-native';
 type Event={id:number;title:string;eventDate:string};
 const base=process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com';
 const ink='#3d2c1e',muted='#8b7767';
