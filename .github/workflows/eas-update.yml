@@ -33,7 +33,8 @@ jobs:
             echo "::warning::Potential native/config change; review and rebuild if needed."
             exit 0
           fi
-          if [ "$BEFORE" = 7d5e9b93718528d4a6616de6e7bb1c255ef4cf4d ] && [ "${GITHUB_REF_NAME}" = dev ]; then
+          # Allow the verified pending production release when re-enabling OTA.
+          if [ "$BEFORE" = bfbdaafd8f1f52d7f1af69a1d820d0db2096e6e0 ] && [ "${GITHUB_REF_NAME}" = main ]; then
             echo "publish=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
