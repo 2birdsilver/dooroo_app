@@ -3,6 +3,7 @@ export interface Diary {
   photos?: DiaryPhoto[];
   visibility?: 'PUBLIC' | 'FOLLOWER' | 'PRIVATE';
   viewCount?: number;
+  commentCount?: number;
   id: number;
   userId: number;
   spaceId: number;

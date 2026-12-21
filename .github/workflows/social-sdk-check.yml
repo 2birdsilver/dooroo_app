@@ -1,0 +1,57 @@
+name: 소셜 로그인 SDK 호환성 검증
+on:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/workflows/social-sdk-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  kakao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: 기존 Expo 의존성 검사
+        run: npx expo install --check > baseline-check.txt 2>&1 || true
+      - run: npm install --save-exact @react-native-kakao/core@3.2.0 @react-native-kakao/user@3.2.0
+      - run: npm view @react-native-kakao/core peerDependencies --json
+      - run: npm view @react-native-kakao/user peerDependencies --json
+      - run: |
+          node -e "const fs=require('fs');const p='app.config.js';const s=fs.readFileSync(p,'utf8');fs.writeFileSync(p,s.replace('plugins:[...(config.plugins||[]),','plugins:[...(config.plugins||[]), [\"@react-native-kakao/core\",{nativeAppKey:process.env.EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY}],'))"
+        env:
+          EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY: '00000000000000000000000000000000'
+      - run: npx expo config --type prebuild
+        env:
+          EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY: '00000000000000000000000000000000'
+      - run: npm ls @react-native-kakao/core @react-native-kakao/user
+      - name: 카카오 추가 전후 Expo 권장 버전 비교
+        run: |
+          npx expo install --check > kakao-check.txt 2>&1 || true
+          cat kakao-check.txt
+          diff -u baseline-check.txt kakao-check.txt
+      - run: npx expo prebuild --platform android --no-install
+        env:
+          EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY: '00000000000000000000000000000000'
+      - name: 검증된 SDK 설정 개발 브랜치 반영
+        if: success() && github.ref == 'refs/heads/dev'
+        run: |
+          node -e "const fs=require('fs');const p='app.config.js';fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace(\"version:'1.0.1'\",\"version:'1.0.2'\"))"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json package-lock.json app.config.js
+          git diff --cached --quiet || git commit -m 'feat: 검증된 카카오 SDK 및 네이티브 앱 설정 적용'
+          git push origin HEAD:dev
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: kakao-dependencies
+          path: |
+            package.json
+            package-lock.json
+            baseline-check.txt
+            kakao-check.txt

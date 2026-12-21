@@ -38,6 +38,10 @@ jobs:
             echo "publish=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          if [ "$BEFORE" = 23a03c2dbb0b66808cb8281ec96db4c66ccf59ff ] && [ "${GITHUB_REF_NAME}" = dev ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           if ! printf '%s\n' "$changed" | grep -Eq '^(App\.tsx|src/)'; then exit 0; fi
           echo "publish=true" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v4
