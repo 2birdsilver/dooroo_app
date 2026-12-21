@@ -1,3 +1,4 @@
+import {koreaToday} from '../koreaTime';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {SpaceThemeContext,useSpaceTheme,tintStyles} from '../user/SpaceTheme';
 import React,{useEffect,useState} from 'react';
@@ -6,10 +7,10 @@ type Event={id:number;title:string;eventDate:string};
 const base=process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com';
 const ink='#3d2c1e',muted='#8b7767';
 function dayNumber(value:string){if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return NaN;const [y,m,d]=value.split('-').map(Number);const date=new Date(Date.UTC(y,m-1,d));return y>=1900&&date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d?date.getTime()/86400000:NaN}
-function label(value:string){const now=new Date();const diff=dayNumber(value)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000;return diff===0?'D-day':diff>0?'D-'+diff:'D+'+(-diff)}
+function label(value:string){const now=koreaToday();const diff=dayNumber(value)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000;return diff===0?'D-day':diff>0?'D-'+diff:'D+'+(-diff)}
 function CalendarPicker({value,onSelect,onClose}:{value:string;onSelect:(date:string)=>void;onClose:()=>void}){
  const palette=useSpaceTheme();
- const today=new Date(),initial=Number.isFinite(dayNumber(value))?new Date(value+'T00:00:00'):today;
+ const today=koreaToday(),initial=Number.isFinite(dayNumber(value))?new Date(value+'T00:00:00'):today;
  const [year,Y]=useState(initial.getFullYear()),[month,M]=useState(initial.getMonth()),[chooseYear,C]=useState(false);
  const shift=(n:number)=>{const d=new Date(year,month+n,1);if(d.getFullYear()>=1900&&d.getFullYear()<=9999){Y(d.getFullYear());M(d.getMonth())}};
  const offset=new Date(year,month,1).getDay(),count=new Date(year,month+1,0).getDate();
