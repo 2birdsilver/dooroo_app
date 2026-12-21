@@ -16,10 +16,20 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: npx expo install @react-native-kakao/core @react-native-kakao/user
+      - run: npm install --save @react-native-kakao/core @react-native-kakao/user
+      - run: npm view @react-native-kakao/core peerDependencies --json
+      - run: npm view @react-native-kakao/user peerDependencies --json
+      - run: |
+          node -e "const fs=require('fs');const p='app.config.js';const s=fs.readFileSync(p,'utf8');fs.writeFileSync(p,s.replace('plugins:[...(config.plugins||[]),','plugins:[...(config.plugins||[]), [\"@react-native-kakao/core\",{nativeAppKey:process.env.EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY}],'))"
+        env:
+          EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY: '00000000000000000000000000000000'
+      - run: npx expo config --type prebuild
+        env:
+          EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY: '00000000000000000000000000000000'
       - run: npm ls @react-native-kakao/core @react-native-kakao/user
       - run: npx expo install --check
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: kakao-dependencies
           path: |
