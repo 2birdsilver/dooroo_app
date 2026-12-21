@@ -1,7 +1,8 @@
+import {ThemedView as View,ThemedText as Text,ThemedPressable as Pressable} from '../user/SpaceTheme';
 import {useQuery,useQueryClient,useInfiniteQuery} from '@tanstack/react-query';
 import {SpaceThemeContext,useSpaceTheme,tintStyles} from '../user/SpaceTheme';
 import React,{useEffect,useState} from 'react';
-import {View,Text,Pressable,Modal,ScrollView,Image} from 'react-native';
+import {Modal,ScrollView,Image} from 'react-native';
 type Stats={followers:number;following:number;followed:boolean;mutual:boolean};
 type Member={userId:number;spaceId:number;nickname:string;loginId:string;profileImage:string|null;followed:boolean;followsMe:boolean};
 const base=process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com';
