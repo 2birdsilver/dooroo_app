@@ -1,3 +1,4 @@
+import {koreaToday} from '../koreaTime';
 import DiaryListSkeleton from '../diary/components/DiaryListSkeleton';
 import {useQueryClient} from '@tanstack/react-query';
 import {ReportButton,moderation} from '../user/Moderation';
@@ -34,7 +35,7 @@ export default function SpaceBrowse({adsActive,token,initialSpaceId,ownSpaceId,o
  const lastBack=React.useRef(backRequest);
  useEffect(()=>{onProfileChange?.(!!profile)},[profile,onProfileChange]);
  useEffect(()=>{if(lastBack.current===backRequest)return;lastBack.current=backRequest;P(null);onBack?.();void loadFeed()},[backRequest]);
- const [tab,U]=useState<'홈'|'일기'|'방명록'>('홈'),[date,D]=useState(new Date()),[diary,J]=useState<Diary|null>(null),[loading,L]=useState(false),[diaryError,F]=useState('');
+ const [tab,U]=useState<'홈'|'일기'|'방명록'>('홈'),[date,D]=useState(koreaToday()),[diary,J]=useState<Diary|null>(null),[loading,L]=useState(false),[diaryError,F]=useState('');
  const [diaryView,setDiaryView]=useState<'목록'|'캘린더'>('목록');
  const [calendarOpen,setCalendarOpen]=useState(false),[listDetail,setListDetail]=useState(false),[listVisible,setListVisible]=useState(10),[diaryList,setDiaryList]=useState<Diary[]>([]),[listLoading,setListLoading]=useState(true),[listError,setListError]=useState(''),[commentPages,setCommentPages]=useState<Record<number,any>>({});
  useEffect(()=>{if(!profile||tab!=='일기')return;let active=true;const k=['visitor-list',profile.id,token];const cached=perfClient.getQueryData<Diary[]>(k);setDiaryList(cached??[]);setListLoading(!cached);setListError('');perfClient.fetchQuery({queryKey:k,queryFn:()=>diaryApi.getDiaryList(profile.id,token),staleTime:60000}).then(ds=>{if(active)setDiaryList(ds)}).catch(()=>{if(active)setListError('일기 목록 조회 실패')}).finally(()=>{if(active)setListLoading(false)});return()=>{active=false}},[profile?.id,tab,diaryView,token,calendarOpen]);
@@ -44,7 +45,7 @@ export default function SpaceBrowse({adsActive,token,initialSpaceId,ownSpaceId,o
  useEffect(()=>{grassPositioned.current=false},[profile?.id,tab]);
  const {width}=useWindowDimensions();
  const [dates,Dates]=useState<string[]>([]),[yearDates,Y]=useState<string[]>([]),[statsError,SE]=useState('');
- const today=new Date(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate()-364);
+ const today=koreaToday(),start=new Date(today.getFullYear(),today.getMonth(),today.getDate()-364);
  useEffect(()=>{if(!profile)return;let active=true;Y([]);SE('');diaryApi.getDiaryDatesRange(profile.id,key(start),key(today),token).then(ds=>{if(active)Y(ds)}).catch(()=>{if(active)SE('일기 기록을 불러오지 못했습니다.')});return()=>{active=false}},[profile?.id,token,key(start),key(today)]);
  useEffect(()=>{if(!profile||tab!=='일기'||diaryView!=='캘린더'||!calendarOpen)return;let active=true;Dates([]);diaryApi.getDiaryDatesByMonth(date.getFullYear(),date.getMonth()+1,profile.id,token).then(d=>{if(active)Dates(d)}).catch(()=>{if(active)SE('일기 기록을 불러오지 못했습니다.')});return()=>{active=false}},[profile,tab,date.getFullYear(),date.getMonth(),token,diaryView,calendarOpen]);
  const first=new Date(date.getFullYear(),date.getMonth(),1).getDay(),days=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
@@ -53,7 +54,7 @@ export default function SpaceBrowse({adsActive,token,initialSpaceId,ownSpaceId,o
  async function search(next=0){const query=next?term:q.trim();if(busy||query.length<2)return;B(true);E('');try{const data:Profile[]=await get('/search?q='+encodeURIComponent(query)+'&page='+next);R(old=>Array.from(new Map((next?[...old,...data]:data).map(x=>[x.id,x])).values()));G(next);T(query);M(data.length===20);S(true)}catch(e){E(String(e))}finally{B(false)}}
  async function loadFeed(next=0){if(feedBusy)return;FB(true);FE('');try{const r=await fetch(base+'/api/diary/feed?page='+next,{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error('피드 조회 실패 (HTTP '+r.status+')');const rows=await r.json();Feed(old=>Array.from(new Map((next?[...old,...rows]:rows).map((x:any)=>[x.id,x])).values()));FP(next);FM(rows.length===10)}catch(e){FE(String(e))}finally{FB(false)}}
  useEffect(()=>{void loadFeed()},[token]);
- async function visit(id:number,day?:string){if(id===ownSpaceId){onOwn?.();return}if(busy)return;B(true);E('');try{const request=++visitRequest.current;const nextProfile=await get('/'+id);const statsKey=['visitor-stats',id,token];setVisitStats(perfClient.getQueryData<{today:number;total:number}>(statsKey)??null);P(nextProfile);void fetch(base+'/api/spaces/'+id+'/visit',{method:'POST',headers:{Authorization:'Bearer '+token}}).then(r=>{if(!r.ok)throw Error('visit');return r.json()}).then(v=>{perfClient.setQueryData(statsKey,v);if(request===visitRequest.current)setVisitStats(v)}).catch(()=>{});SO(false);setDiaryView(day?'캘린더':'목록');setCalendarOpen(!!day);setListDetail(false);setListVisible(10);setDiaryList([]);setCommentPages({});J(null);U(day?'일기':'홈');onScrollTop?.();D(day?new Date(day+'T00:00:00'):new Date())}catch(e){E(String(e))}finally{B(false)}}
+ async function visit(id:number,day?:string){if(id===ownSpaceId){onOwn?.();return}if(busy)return;B(true);E('');try{const request=++visitRequest.current;const nextProfile=await get('/'+id);const statsKey=['visitor-stats',id,token];setVisitStats(perfClient.getQueryData<{today:number;total:number}>(statsKey)??null);P(nextProfile);void fetch(base+'/api/spaces/'+id+'/visit',{method:'POST',headers:{Authorization:'Bearer '+token}}).then(r=>{if(!r.ok)throw Error('visit');return r.json()}).then(v=>{perfClient.setQueryData(statsKey,v);if(request===visitRequest.current)setVisitStats(v)}).catch(()=>{});SO(false);setDiaryView(day?'캘린더':'목록');setCalendarOpen(!!day);setListDetail(false);setListVisible(10);setDiaryList([]);setCommentPages({});J(null);U(day?'일기':'홈');onScrollTop?.();D(day?new Date(day+'T00:00:00'):koreaToday())}catch(e){E(String(e))}finally{B(false)}}
  useEffect(()=>{if(initialSpaceId)void visit(initialSpaceId)},[initialSpaceId]);
 
  const [feedDetail,setFeedDetail]=useState<Diary|null>(null),[feedDetailOpen,setFeedDetailOpen]=useState(false),[feedDetailError,setFeedDetailError]=useState('');
