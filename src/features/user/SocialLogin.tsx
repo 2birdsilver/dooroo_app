@@ -1,0 +1,24 @@
+import React,{useState} from 'react';
+import {View,Text,Pressable,TextInput,ActivityIndicator} from 'react-native';
+import {PolicyText} from './Moderation';
+import {socialApi,type SocialSession} from './api/social';
+export default function SocialLogin({disabled,onSession}:{disabled:boolean;remember:boolean;onSession:(s:SocialSession)=>Promise<void>}){
+ const [busy,B]=useState(false),[error,E]=useState(''),[token,T]=useState(''),[nickname,N]=useState(''),[agreed,A]=useState(false),[policy,P]=useState<'terms'|'privacy'|null>(null);
+ async function start(){if(busy||disabled)return;B(true);E('');try{
+ const key=process.env.EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY;if(!key)throw new Error('카카오 로그인 설정을 확인해 주세요.');
+ const core=await import('@react-native-kakao/core');await core.initializeKakaoSDK(key);
+ const sdk=await import('@react-native-kakao/user');const result=await sdk.login();const accessToken=result.accessToken;if(!accessToken)throw new Error('카카오 인증에 실패했습니다.');
+ try{await onSession(await socialApi.login('KAKAO',accessToken));}catch(e){if((e as {status?:number}).status===404){T(accessToken);N('');A(false);}else throw e;}
+ }catch{E('카카오 로그인에 실패했습니다. 다시 시도해 주세요.')}finally{B(false)}}
+ async function signup(){if(busy||disabled||!token||!agreed||!nickname.trim())return;B(true);E('');try{await onSession(await socialApi.signup('KAKAO',token,nickname.trim(),agreed,agreed));T('')}catch(e){E(e instanceof Error?e.message:'회원가입에 실패했습니다.')}finally{B(false)}}
+ return <View style={{gap:10,marginTop:12,borderTopWidth:1,borderColor:'#ddd',paddingTop:12}}>
+ {!token?<Pressable accessibilityRole="button" disabled={busy||disabled} onPress={start} style={{backgroundColor:'#FEE500',padding:14,borderRadius:8,alignItems:'center',opacity:(busy||disabled)?0.5:1}}><Text style={{color:'#191919',fontWeight:'600'}}>카카오 로그인</Text></Pressable>:<>
+ <Text style={{fontWeight:'600'}}>카카오로 두루 시작하기</Text><TextInput value={nickname} onChangeText={N} maxLength={10} placeholder="닉네임 (최대 10자)" style={{borderWidth:1,borderColor:'#ccc',padding:12,borderRadius:8}}/>
+ <Pressable onPress={()=>P(policy==='terms'?null:'terms')}><Text>서비스 이용약관 보기 ›</Text></Pressable>{policy==='terms'&&<PolicyText kind="terms"/>}
+ <Pressable onPress={()=>P(policy==='privacy'?null:'privacy')}><Text>개인정보처리방침 보기 ›</Text></Pressable>{policy==='privacy'&&<PolicyText kind="privacy"/>}
+ <Pressable accessibilityRole="checkbox" accessibilityState={{checked:agreed}} onPress={()=>A(!agreed)}><Text>{agreed?'☑':'☐'} 이용약관 및 개인정보처리방침 동의 (필수)</Text></Pressable>
+ <Pressable disabled={busy||disabled||!agreed||!nickname.trim()} onPress={signup} style={{backgroundColor:'#FEE500',padding:14,borderRadius:8,alignItems:'center',opacity:(!agreed||!nickname.trim())?0.5:1}}><Text>가입하기</Text></Pressable>
+ <Pressable disabled={busy} onPress={()=>{T('');E('');P(null)}}><Text>취소</Text></Pressable></>}
+ {busy&&<ActivityIndicator/>}{!!error&&<Text accessibilityRole="alert" style={{color:'#b91c1c'}}>{error}</Text>}
+ </View>
+}
