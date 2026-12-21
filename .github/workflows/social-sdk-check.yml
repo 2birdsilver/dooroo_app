@@ -16,6 +16,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
+      - name: 기존 Expo 의존성 검사
+        run: npx expo install --check > baseline-check.txt 2>&1 || true
       - run: npm install --save @react-native-kakao/core @react-native-kakao/user
       - run: npm view @react-native-kakao/core peerDependencies --json
       - run: npm view @react-native-kakao/user peerDependencies --json
@@ -27,7 +29,14 @@ jobs:
         env:
           EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY: '00000000000000000000000000000000'
       - run: npm ls @react-native-kakao/core @react-native-kakao/user
-      - run: npx expo install --check
+      - name: 카카오 추가 전후 Expo 권장 버전 비교
+        run: |
+          npx expo install --check > kakao-check.txt 2>&1 || true
+          cat kakao-check.txt
+          diff -u baseline-check.txt kakao-check.txt
+      - run: npx expo prebuild --platform android --no-install
+        env:
+          EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY: '00000000000000000000000000000000'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -35,3 +44,5 @@ jobs:
           path: |
             package.json
             package-lock.json
+            baseline-check.txt
+            kakao-check.txt
