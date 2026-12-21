@@ -23,6 +23,10 @@ jobs:
           EVENT: ${{ github.event_name }}
         run: |
           echo "publish=false" >> "$GITHUB_OUTPUT"
+          if [ "${GITHUB_REF_NAME}" = dev ]; then
+            echo "::warning::Preview OTA paused for native social login migration."
+            exit 0
+          fi
           if [ "$EVENT" != push ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
             echo "::warning::No verified push baseline; use reviewed CLI update instead."
             exit 0
