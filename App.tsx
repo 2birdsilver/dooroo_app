@@ -64,7 +64,7 @@ function Main(){
  const [screen,setScreen]=useState<'landing'|'login'|'signup'>('landing'),[loginId,LI]=useState(''),[checkedId,CI]=useState(''),[idMessage,IM]=useState(''),[checking,IC]=useState(false),[email,E]=useState(''),[password,P]=useState(''),[nickname,N]=useState(''),[confirmPassword,CP]=useState(''),[error,X]=useState(''),[busy,B]=useState(false);
  const [authFields,setAuthFields]=useState<Record<string,string>>({});const [agreementNotice,setAgreementNotice]=useState(false);
  const [emailError,setEmailError]=useState('');const [diarySaving,setDiarySaving]=useState(false);
- const [remember,setRemember]=useState(false);
+ const [remember,setRemember]=useState(true);
  
  const [spaceSettingsOpen,setSpaceSettingsOpen]=useState(false);
  const [mainTab,setMainTab]=useState<'내 공간'|'둘러보기'|'내 정보'>('둘러보기');
