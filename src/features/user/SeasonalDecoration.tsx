@@ -1,0 +1,15 @@
+import React,{useEffect,useRef,useState} from 'react';
+import {AccessibilityInfo,Animated,AppState,Easing,Platform,Text,View} from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+const key='dooroo-season-motion';
+let enabled=true;const listeners=new Set<(v:boolean)=>void>();
+function publish(v:boolean){enabled=v;listeners.forEach(fn=>fn(v))}
+let loaded=false;
+async function load(){if(loaded)return;loaded=true;try{const v=Platform.OS==='web'?globalThis.localStorage?.getItem(key):await SecureStore.getItemAsync(key);if(v==='false')publish(false)}catch{}}
+export function useSeasonMotion(){const [value,setValue]=useState(enabled);useEffect(()=>{listeners.add(setValue);void load();return()=>{listeners.delete(setValue)}},[]);return value}
+export function setSeasonMotion(v:boolean){publish(v);try{if(Platform.OS==='web')globalThis.localStorage?.setItem(key,String(v));else void SecureStore.setItemAsync(key,String(v)).catch(()=>{})}catch{}}
+const seasons:Record<string,{label:string;glyph:string;color:string}>={SPRING:{label:'봄 · 벚꽃',glyph:'❀',color:'#ce8f9e'},SUMMER:{label:'여름 · 푸른 물결',glyph:'◌',color:'#76aabb'},AUTUMN:{label:'가을 · 단풍',glyph:'🍂',color:'#b98150'},WINTER:{label:'겨울 · 첫눈',glyph:'❄',color:'#8da4bd'},CHRISTMAS:{label:'✧ Merry Christmas ✧',glyph:'❄',color:'#38634c'}};
+export function SeasonalDecoration({theme}:{theme:string}){const season=seasons[theme];const motion=useSeasonMotion();const [active,setActive]=useState(AppState.currentState==='active');const [reduced,setReduced]=useState(true);const progress=useRef(new Animated.Value(0)).current;
+useEffect(()=>{let alive=true;void AccessibilityInfo.isReduceMotionEnabled().then(v=>{if(alive)setReduced(v)}).catch(()=>{});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduced);const app=AppState.addEventListener('change',v=>setActive(v==='active'));return()=>{alive=false;sub.remove();app.remove()}},[]);
+useEffect(()=>{if(!season||!motion||!active||reduced){progress.stopAnimation();progress.setValue(0);return}const loop=Animated.loop(Animated.timing(progress,{toValue:1,duration:14000,easing:Easing.linear,useNativeDriver:Platform.OS!=='web',isInteraction:false}));loop.start();return()=>{loop.stop();progress.setValue(0)}},[theme,motion,active,reduced,progress]);
+if(!season)return null;return <View pointerEvents="none" accessible={false} style={{height:36,width:'100%',overflow:'hidden',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:12,color:theme==='CHRISTMAS'?'#a94343':season.color,fontWeight:'600'}}>{theme==='CHRISTMAS'?'🎄  ':''}{season.label}{theme==='CHRISTMAS'?'  🎄':''}</Text>{motion&&active&&!reduced&&Array.from({length:6},(_,i)=><Animated.Text key={i} style={{position:'absolute',top:0,...(i<3?{left:5+i*14}:{right:5+(i-3)*14}),fontSize:9+i%3,color:season.color,opacity:progress.interpolate({inputRange:[0,.15,.8,1],outputRange:[0,.26,.26,0]}),transform:[{translateY:progress.interpolate({inputRange:[0,1],outputRange:[-12-i*5,40+i*3]})},{translateX:progress.interpolate({inputRange:[0,1],outputRange:[0,i%2?5:-5]})}]}}>{season.glyph}</Animated.Text>)}</View>}
