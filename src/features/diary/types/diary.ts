@@ -1,4 +1,4 @@
-export interface DiaryPhoto { id?: number; imageUrl: string; caption?: string | null; takenAt?: string | null; }
+export interface DiaryPhoto { id?: number; representative?: boolean; imageUrl: string; caption?: string | null; takenAt?: string | null; }
 export interface Diary {
   photos?: DiaryPhoto[];
   visibility?: 'PUBLIC' | 'FOLLOWER' | 'PRIVATE';
