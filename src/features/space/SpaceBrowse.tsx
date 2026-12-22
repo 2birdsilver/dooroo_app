@@ -28,7 +28,7 @@ const key=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),Stri
 export default function SpaceBrowse({adsActive,token,initialSpaceId,ownSpaceId,onOwn,onComposerFocus,onProfileChange,backRequest,onBack,onScrollTop}:{adsActive?:boolean;token:string;initialSpaceId?:number;ownSpaceId?:number;onOwn?:()=>void;onProfileChange?:(active:boolean,nickname?:string)=>void;backRequest?:number;onBack?:()=>void;onScrollTop?:()=>void;onComposerFocus?:(delta?:number)=>void}){
  const perfClient=useQueryClient();
  const [searchOpen,SO]=useState(false),[feed,Feed]=useState<any[]>([]),[feedPage,FP]=useState(0),[feedMore,FM]=useState(false),[feedBusy,FB]=useState(false),[feedError,FE]=useState('');
- const [feedInput,setFeedInput]=useState(''),[feedKeyword,setFeedKeyword]=useState(''),[followingOnly,setFollowingOnly]=useState(false);const feedRequest=React.useRef(0);
+ const [feedInput,setFeedInput]=useState(''),[feedKeyword,setFeedKeyword]=useState(''),[followingOnly,setFollowingOnly]=useState(true);const feedRequest=React.useRef(0);
  function submitFeedSearch(){const value=feedInput.trim();if(value===feedKeyword)void loadFeed(0,value);else setFeedKeyword(value)}
  function clearFeedSearch(){setFeedInput('');if(feedKeyword)setFeedKeyword('');}
  const [blockConfirm,setBlockConfirm]=useState(false),[blockBusy,setBlockBusy]=useState(false),[blockError,setBlockError]=useState('');
