@@ -8,7 +8,7 @@ import {useQuery,useQueryClient} from '@tanstack/react-query';
 import React,{useEffect,useState} from 'react';
 import {View,Text,TextInput,Pressable,Modal,Keyboard,Platform,Switch} from 'react-native';
 export const themes={BEIGE:['#faf7f0','#eee5d7','#927354'],WHITE:['#ffffff','#f1f2f4','#626b77'],YELLOW:['#fffbea','#f9edb7','#92701f'],PEACH:['#fff5f1','#f7dcd3','#a65d50'],PINK:['#fcf3f6','#efdce5','#a05b7b'],LAVENDER:['#f8f5ff','#e8e0f6','#7962a5'],GREEN:['#f4f7f0','#dce6d5','#56754c'],MINT:['#effaf8','#d2eee7','#387d70'],BLUE:['#f2f7ff','#dce9fa','#5279ad'],MOCHA:['#f1e7db','#dfcbb7','#79563f'],GRAY:['#f5f6f8','#e0e3e8','#697583'],MIDNIGHT:['#20232d','#303542','#65769e'],SPRING:['#fff5f5','#f4dce2','#a85e75'],SUMMER:['#effaff','#d4eaf3','#477e91'],AUTUMN:['#fff5e7','#ecd7bb','#966039'],WINTER:['#f5f8fc','#dce6f0','#597b9b'],CHRISTMAS:['#fff9ee','#e8e9dc','#38634c']} as const;
-const themeNames={BEIGE:'베이지 (기본)',WHITE:'퓨어 화이트',YELLOW:'버터 옐로우',PEACH:'피치 블러쉬',PINK:'로즈 밀크',LAVENDER:'라벤더',GREEN:'세이지 그린',MINT:'민트 소다',BLUE:'베이비 블루',MOCHA:'빈티지 모카',GRAY:'실버',MIDNIGHT:'다크',SPRING:'봄 · 벚꽃',SUMMER:'여름 · 푸른 물결',AUTUMN:'가을 · 단풍',WINTER:'겨울 · 첫눈',CHRISTMAS:'크리스마스'} as const;
+const themeNames={BEIGE:'베이지 (기본)',WHITE:'퓨어 화이트',YELLOW:'버터 옐로우',PEACH:'피치 블러쉬',PINK:'로즈 밀크',LAVENDER:'라벤더',GREEN:'세이지 그린',MINT:'민트 소다',BLUE:'베이비 블루',MOCHA:'빈티지 모카',GRAY:'실버',MIDNIGHT:'다크',SPRING:'봄',SUMMER:'여름',AUTUMN:'가을',WINTER:'겨울',CHRISTMAS:'크리스마스'} as const;
 export type Theme=keyof typeof themes;
 export type SettingsData={nickname:string;email:string;loginId:string;visibility:'PUBLIC'|'PRIVATE';themeColor:Theme};
 const base=(process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/users/me/settings';
