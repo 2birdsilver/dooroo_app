@@ -3,7 +3,7 @@ import {socialApi} from './api/social';
 import {pushEnabled,setPushEnabled} from './context/pushRegistration';
 import {useAuth} from './context/AuthContext';
 import {BlockList,PolicyText} from './Moderation';
-import {SettingsBanner,requireRewardedAd,showVisibilityAd} from '../ads/Ads';
+import {SettingsBanner,requireRewardedAd} from '../ads/Ads';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import React,{useEffect,useState} from 'react';
 import {View,Text,TextInput,Pressable,Modal,Keyboard,Platform,Switch} from 'react-native';
@@ -35,7 +35,7 @@ export default function Settings({token,onSaved,onPassword,onDeleted,groupManage
  const [themeApplied,setThemeApplied]=useState(false);const [busy,B]=useState(false),[error,E]=useState(''),[message,M]=useState(''),[editing,F]=useState<'nickname'|'email'|'password'|null>(null),[value,V]=useState(''),[current,C]=useState(''),[confirm,Q]=useState('');
  async function req(path='',method='GET',body?:object){const r=await fetch(base+path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok)throw Error(r.status===409?'이미 사용 중인 이메일입니다.':r.status===400?'입력값 또는 현재 비밀번호를 확인해 주세요.':'설정 요청 실패 (HTTP '+r.status+')');return r.status===204?null:r.json()}
  const client=useQueryClient();const query=useQuery({queryKey:settingsKey,queryFn:()=>fetchSettings(token),staleTime:600000});const data=query.data;
- async function save(body:object,withAd=false){if(busy||applying.current)return;if('nickname' in body&&String(body.nickname).trim().length>10){E('닉네임은 최대 10자입니다.');return;}applying.current=true;B(true);E('');M('');try{if(withAd&&'themeColor' in body&&!['BEIGE','GRAY','MIDNIGHT'].includes(String(body.themeColor)))await requireRewardedAd('theme');const d=await req('','PATCH',body);Preview(null);client.setQueryData(settingsKey,d);onSaved(d);void client.invalidateQueries({queryKey:settingsKey});F(null);if('themeColor' in body){if(d?.themeColor!==body.themeColor)throw Error('테마 적용 결과를 확인하지 못했습니다.');setThemeApplied(true)}else {M('저장되었습니다.');if('visibility' in body&&d?.visibility===body.visibility)await showVisibilityAd()}}catch(e){E(String(e))}finally{applying.current=false;B(false)}}
+ async function save(body:object,withAd=false){if(busy||applying.current)return;if('nickname' in body&&String(body.nickname).trim().length>10){E('닉네임은 최대 10자입니다.');return;}applying.current=true;B(true);E('');M('');try{if(withAd&&'themeColor' in body&&!['BEIGE','GRAY','MIDNIGHT'].includes(String(body.themeColor)))await requireRewardedAd('theme');const d=await req('','PATCH',body);Preview(null);client.setQueryData(settingsKey,d);onSaved(d);void client.invalidateQueries({queryKey:settingsKey});F(null);if('themeColor' in body){if(d?.themeColor!==body.themeColor)throw Error('테마 적용 결과를 확인하지 못했습니다.');setThemeApplied(true)}else M('저장되었습니다.')}catch(e){E(String(e))}finally{applying.current=false;B(false)}}
  async function password(){if(busy)return;if(!value||value!==confirm){E('새 비밀번호가 일치하지 않습니다.');return}B(true);E('');try{await req('/password','POST',{currentPassword:current,newPassword:value});onPassword()}catch(e){E(String(e))}finally{B(false)}}
  const [linkOpen,LinkOpen]=useState(false),[linkPassword,LinkPassword]=useState(''),[linkNotice,LinkNotice]=useState('');
  const linkLock=React.useRef(false);
