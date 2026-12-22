@@ -41,3 +41,11 @@ export async function requireRewardedAd(kind:RewardKind):Promise<void>{
   });
  }finally{rewardBusy=false}
 }
+
+export async function showVisibilityAd():Promise<void>{
+ if(Platform.OS!=='android'||!sdk||rewardBusy)return;
+ const id=test?sdk.TestIds.INTERSTITIAL:process.env.EXPO_PUBLIC_ADMOB_ANDROID_VISIBILITY_ID;
+ if(!id)return;
+ rewardBusy=true;
+ try{await init();await new Promise<void>(resolve=>{const ad=sdk.InterstitialAd.createForAdRequest(id,{requestNonPersonalizedAdsOnly:true});let done=false;const off:(()=>void)[]=[];const finish=()=>{if(done)return;done=true;clearTimeout(timer);off.forEach(fn=>fn());resolve()};const timer=setTimeout(finish,8000);try{off.push(ad.addAdEventListener(sdk.AdEventType.LOADED,()=>{if(done)return;clearTimeout(timer);try{Promise.resolve(ad.show()).catch(finish)}catch{finish()}}));off.push(ad.addAdEventListener(sdk.AdEventType.CLOSED,finish));off.push(ad.addAdEventListener(sdk.AdEventType.ERROR,finish));ad.load()}catch{finish()}})}catch{}finally{rewardBusy=false}
+}
