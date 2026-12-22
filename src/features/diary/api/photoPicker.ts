@@ -63,13 +63,14 @@ export async function uploadPhoto(p:PhotoDraft,token:string):Promise<string>{
  console.log('[Photo upload] compressing');
  let image=await Manipulator.manipulateAsync(source,[],{compress:.75,format:Manipulator.SaveFormat.JPEG});
  const maxBytes=500*1024;
- for(const [maxSide,quality] of [[1200,.75],[1000,.65],[800,.55],[600,.45]]){
-  if(new File(image.uri).size<=maxBytes&&Math.max(image.width,image.height)<=1200)break;
+ for(const [maxSide,quality] of [[1200,.75],[1000,.65],[800,.55],[600,.45],[480,.40],[360,.32],[240,.25],[160,.18]]){
+  const bytes=new File(image.uri).size;if(typeof bytes==='number'&&bytes>0&&bytes<=maxBytes&&Math.max(image.width,image.height)<=1200)break;
   const scale=Math.min(1,maxSide/Math.max(image.width,image.height));
   image=await Manipulator.manipulateAsync(image.uri,[{resize:{width:Math.max(1,Math.round(image.width*scale)),height:Math.max(1,Math.round(image.height*scale))}}],{compress:quality,format:Manipulator.SaveFormat.JPEG});
  }
  const file=new File(image.uri);
  console.log('[Photo upload] compressed bytes:',file.size);
+ if(typeof file.size!=='number'||file.size<=0)throw new Error('압축된 사진 파일을 읽지 못했습니다. 사진을 다시 선택해주세요.');
  if(file.size>maxBytes)throw new Error('사진 용량을 500KB 이하로 줄이지 못했습니다.');
  console.log('[Photo upload] creating multipart');
  const form=new FormData();form.append('file',file);
