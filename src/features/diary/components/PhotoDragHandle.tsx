@@ -15,5 +15,5 @@ export default function PhotoDragList(props:Props){
 function Handle({enabled,onStart,onMove,onEnd}:{enabled:boolean;onStart:()=>void;onMove:(dy:number)=>void;onEnd:(commit:boolean)=>void}){
  const latest=useRef({enabled,onStart,onMove,onEnd});latest.current={enabled,onStart,onMove,onEnd};
  const responder=useRef(PanResponder.create({onStartShouldSetPanResponder:()=>latest.current.enabled,onMoveShouldSetPanResponder:()=>latest.current.enabled,onPanResponderGrant:()=>latest.current.onStart(),onPanResponderMove:(_,g)=>latest.current.onMove(g.dy),onPanResponderRelease:()=>latest.current.onEnd(true),onPanResponderTerminate:()=>latest.current.onEnd(false),onPanResponderTerminationRequest:()=>false})).current;
- return <View {...responder.panHandlers} accessible accessibilityLabel="사진을 끌어서 순서 변경" style={{minWidth:44,minHeight:40,justifyContent:'center',alignItems:'center',opacity:enabled?1:.4}}><Text style={{color:'#fff',fontSize:22,fontWeight:'700'}}>☰</Text></View>;
+ return <View {...responder.panHandlers} accessible accessibilityLabel="사진을 끌어서 순서 변경" style={{minWidth:44,minHeight:40,paddingHorizontal:8,flexDirection:'row',gap:5,justifyContent:'center',alignItems:'center',opacity:enabled?1:.4}}><Text style={{color:'#fff',fontSize:20,fontWeight:'700'}}>↕</Text><Text style={{color:'#fff',fontSize:12,fontWeight:'600'}}>끌어서 순서 변경</Text></View>;
 }
