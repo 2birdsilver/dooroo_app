@@ -1,4 +1,4 @@
-import {Alert,diaryPreview} from '../diary/types/diaryPreview';
+import {diaryPreview} from '../diary/types/diaryPreview';
 import {ThemedView as View,ThemedText as Text,ThemedInput as TextInput,ThemedPressable as Pressable} from '../user/SpaceTheme';
 import {koreaToday} from '../koreaTime';
 import DiaryListSkeleton from '../diary/components/DiaryListSkeleton';
@@ -13,7 +13,7 @@ import {SpaceThemeContext,useSpaceTheme,tintStyles} from '../user/SpaceTheme';
 import {themes,type Theme} from '../user/Settings';
 import FollowPanel from './FollowPanel';
 import React,{useState,useEffect} from 'react';
-import {Image,ActivityIndicator,ScrollView,Modal} from 'react-native';
+import {Alert,Image,ActivityIndicator,ScrollView,Modal} from 'react-native';
 import {diaryApi} from '../diary/api/diaryApi';
 import type {Diary} from '../diary/types/diary';
 import RenderHTML from 'react-native-render-html';
