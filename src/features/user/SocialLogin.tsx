@@ -4,12 +4,12 @@ import {PolicyText} from './Moderation';
 import {socialApi,type SocialSession} from './api/social';
 export default function SocialLogin({disabled,onSession,onSignupMode}:{onSignupMode:(active:boolean)=>void;disabled:boolean;remember:boolean;onSession:(s:SocialSession)=>Promise<void>}){
  const [busy,B]=useState(false),[error,E]=useState(''),[token,T]=useState(''),[nickname,N]=useState(''),[agreed,A]=useState(false),[policy,P]=useState<'terms'|'privacy'|null>(null);
- async function start(){if(busy||disabled)return;B(true);E('');try{
+ async function start(){if(busy||disabled)return;B(true);E('');let stage='CONFIG';try{
  const key=process.env.EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY;if(!key)throw new Error('카카오 로그인 설정을 확인해 주세요.');
- const core=await import('@react-native-kakao/core');await core.initializeKakaoSDK(key);
- const sdk=await import('@react-native-kakao/user');const result=await sdk.login();const accessToken=result.accessToken;if(!accessToken)throw new Error('카카오 인증에 실패했습니다.');
- try{await onSession(await socialApi.login('KAKAO',accessToken));}catch(e){if((e as {status?:number}).status===404){T(accessToken);onSignupMode(true);N('');A(false);}else throw e;}
- }catch{E('카카오 로그인에 실패했습니다. 다시 시도해 주세요.')}finally{B(false)}}
+ stage='SDK_INIT';const core=await import('@react-native-kakao/core');await core.initializeKakaoSDK(key);
+ stage='KAKAO_AUTH';const sdk=await import('@react-native-kakao/user');const result=await sdk.login();stage='TOKEN';const accessToken=result.accessToken;if(!accessToken)throw new Error('카카오 인증에 실패했습니다.');
+ try{stage='API';const session=await socialApi.login('KAKAO',accessToken);stage='SESSION';await onSession(session);}catch(e){if((e as {status?:number}).status===404){T(accessToken);onSignupMode(true);N('');A(false);}else throw e;}
+ }catch(e){const raw=(e as {code?:unknown;status?:unknown}|null);const code=typeof raw?.status==='number'?String(raw.status):typeof raw?.code==='string'&&/^[A-Z_0-9-]{1,40}$/i.test(raw.code)?raw.code:typeof raw?.code==='number'?String(raw.code):'UNKNOWN';const labels:Record<string,string>={CONFIG:'앱 설정',SDK_INIT:'SDK 초기화',KAKAO_AUTH:'카카오 인증',TOKEN:'인증 토큰 수신',API:'서버 로그인',SESSION:'로그인 세션 저장'};console.warn('[KAKAO_LOGIN]',stage,code);E('카카오 로그인 실패: '+labels[stage]+' ('+stage+'/'+code+'). 다시 시도해 주세요.');}finally{B(false)}}
  async function signup(){if(busy||disabled||!token||!agreed||!nickname.trim())return;B(true);E('');try{await onSession(await socialApi.signup('KAKAO',token,nickname.trim(),agreed,agreed));T('');onSignupMode(false)}catch(e){E(e instanceof Error?e.message:'회원가입에 실패했습니다.')}finally{B(false)}}
  return <View style={{gap:12}}>
  {!token?<Pressable accessibilityRole="button" disabled={busy||disabled} onPress={start} style={{backgroundColor:'#FEE500',padding:14,borderRadius:8,alignItems:'center',opacity:(busy||disabled)?0.5:1}}><Text style={{color:'#191919',fontWeight:'600'}}>카카오 로그인</Text></Pressable>:<>
