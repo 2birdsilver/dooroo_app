@@ -26,7 +26,7 @@ const card={backgroundColor:'#fff8f0',borderRadius:12,padding:14,gap:10} as cons
 const button={backgroundColor:'#b87a52',padding:12,borderRadius:10} as const;
 const move=(d:Date,n:number)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const key=(d:Date)=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-export default function SpaceBrowse({adsActive,feedActive,onVisitReady,token,initialSpaceId,initialDiaryTab,ownSpaceId,onOwn,onComposerFocus,onProfileChange,backRequest,onBack,onScrollTop}:{adsActive?:boolean;feedActive?:boolean;onVisitReady?:()=>void;token:string;initialSpaceId?:number;initialDiaryTab?:boolean;ownSpaceId?:number;onOwn?:()=>void;onProfileChange?:(active:boolean,nickname?:string)=>void;backRequest?:number;onBack?:()=>void;onScrollTop?:()=>void;onComposerFocus?:(delta?:number)=>void}){
+export default function SpaceBrowse({adsActive,feedActive,onVisitReady,token,initialSpaceId,initialDiaryTab,ownSpaceId,onOwn,onComposerFocus,onProfileChange,backRequest,onBack,onScrollTop}:{adsActive?:boolean;feedActive?:boolean;onVisitReady?:()=>void;token:string;initialSpaceId?:number;initialDiaryTab?:boolean;ownSpaceId?:number;onOwn?:()=>void;onProfileChange?:(active:boolean,nickname?:string,theme?:Theme)=>void;backRequest?:number;onBack?:()=>void;onScrollTop?:()=>void;onComposerFocus?:(delta?:number)=>void}){
  const perfClient=useQueryClient();
  const [searchOpen,SO]=useState(false),[feed,Feed]=useState<any[]>([]),[feedPage,FP]=useState(0),[feedMore,FM]=useState(false),[feedBusy,FB]=useState(false),[feedError,FE]=useState('');
  const [feedInput,setFeedInput]=useState(''),[feedKeyword,setFeedKeyword]=useState(''),[followingOnly,setFollowingOnly]=useState(true);const feedRequest=React.useRef(0);
@@ -39,7 +39,7 @@ export default function SpaceBrowse({adsActive,feedActive,onVisitReady,token,ini
  const [visitStats,setVisitStats]=useState<{today:number;total:number}|null>(null);const visitRequest=React.useRef(0);const [pendingVisit,setPendingVisit]=useState<number|null>(null);const [handledInitial,setHandledInitial]=useState<number|undefined>(undefined);
  const [q,Q]=useState(''),[results,R]=useState<Profile[]>([]),[profile,P]=useState<Profile|null>(null),[busy,B]=useState(false),[error,E]=useState(''),[searched,S]=useState(false),[page,G]=useState(0),[term,T]=useState(''),[more,M]=useState(false);
  const lastBack=React.useRef(backRequest);
- useEffect(()=>{onProfileChange?.(!!profile,profile?.nickname)},[profile,onProfileChange]);
+ useEffect(()=>{onProfileChange?.(!!profile,profile?.nickname,profile?.themeColor||'BEIGE')},[profile,onProfileChange]);
  useEffect(()=>{if(lastBack.current===backRequest)return;lastBack.current=backRequest;visitRequest.current++;setPendingVisit(null);B(false);P(null);onBack?.()},[backRequest]);
  const [tab,U]=useState<'홈'|'일기'|'방명록'>('홈'),[date,D]=useState(koreaToday()),[diary,J]=useState<Diary|null>(null),[loading,L]=useState(false),[diaryError,F]=useState('');
  const [diaryView,setDiaryView]=useState<'목록'|'캘린더'>('목록');

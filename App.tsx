@@ -108,8 +108,9 @@ function Main(){
  useEffect(()=>{if(!session||mainTab!=='내 공간'||tab!=='홈')return;let active=true;const k=['own-visits',session.user.id,session.token];const cached=perfClient.getQueryData<{today:number;total:number}>(k);if(cached)setVisitStats(cached);void perfClient.fetchQuery({queryKey:k,queryFn:async()=>{const r=await fetch((process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/spaces/me/visits',{headers:{Authorization:'Bearer '+session.token}});if(!r.ok)throw Error('visits');return r.json() as Promise<{today:number;total:number}>},staleTime:15000}).then(v=>{if(active)setVisitStats(v)}).catch(()=>{});return()=>{active=false}},[session?.token,session?.user.id,mainTab,tab,perfClient]);
  const returnToOwnHome=React.useRef(false);
  const [visitorNickname,setVisitorNickname]=useState('');
+ const [visitorTheme,setVisitorTheme]=useState<Theme>('BEIGE');
  const [visitorOpen,setVisitorOpen]=useState(false),[visitorBack,setVisitorBack]=useState(0);
- const handleVisitorProfile=React.useCallback((active:boolean,nickname?:string)=>{setVisitorOpen(active);setVisitorNickname(nickname??'');},[]);
+ const handleVisitorProfile=React.useCallback((active:boolean,nickname?:string,visitedTheme?:Theme)=>{setVisitorOpen(active);setVisitorNickname(nickname??'');setVisitorTheme(active&&visitedTheme&&visitedTheme in themes?visitedTheme:'BEIGE');},[]);
  const [visitDiarySpaceId,setVisitDiarySpaceId]=useState<number|undefined>(undefined);
  const [visitSpaceId,setVisitSpaceId]=useState<number|undefined>(undefined),[followNotice,setFollowNotice]=useState(0);
  const [settings,setSettings]=useState<SettingsData|null>(null);
@@ -123,7 +124,7 @@ function Main(){
  const theme:Theme=serverTheme??localTheme??'BEIGE';
  useEffect(()=>{const d=settingsQuery.data;if(d)setSettings(d);if(!themeStorageKey||!serverTheme||themeUserId==null)return;setCachedTheme({userId:themeUserId,theme:serverTheme});try{if(Platform.OS==='web')globalThis.localStorage?.setItem(themeStorageKey,serverTheme);else void SecureStore.setItemAsync(themeStorageKey,serverTheme).catch(()=>{})}catch{}},[settingsQuery.data,serverTheme,themeStorageKey,themeUserId]);
  const palette=themes[theme];
- const pageBackground=session?(mainTab==='내 공간'?palette[0]:themes.BEIGE[0]):'#fff8f0';
+ const pageBackground=session?(mainTab==='내 공간'?palette[0]:mainTab==='둘러보기'&&visitorOpen?themes[visitorTheme][0]:themes.BEIGE[0]):'#fff8f0';
  const spaceStyles=tintStyles(s,palette);
  const [profileImage,setProfileImage]=useState<string|null>(null),[profileBusy,setProfileBusy]=useState(false);
  const profileBase=(process.env.EXPO_PUBLIC_API_BASE_URL||'https://dooroo.onrender.com')+'/api/spaces';
